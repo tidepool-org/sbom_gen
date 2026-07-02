@@ -1,0 +1,56 @@
+name: Build dashboard
+
+# Rebuilds the static SBOM dashboard from the sbom-data branch and deploys it
+# to GitHub Pages. Triggered whenever a run publishes a new record (push to
+# sbom-data), and on demand.
+
+on:
+  push:
+    branches: [sbom-data]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tooling (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: tools
+
+      - name: Checkout data branch
+        uses: actions/checkout@v4
+        with:
+          ref: sbom-data
+          path: data-branch
+        continue-on-error: true
+
+      - name: Build site
+        run: |
+          DATA_DIR="data-branch/data"
+          [ -d "$DATA_DIR" ] || DATA_DIR="/nonexistent"
+          python3 tools/dashboard/build_site.py --data-dir "$DATA_DIR" --out-dir site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

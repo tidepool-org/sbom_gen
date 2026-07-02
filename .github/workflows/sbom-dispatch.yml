@@ -1,0 +1,100 @@
+name: SBOM — run
+
+# The manual "UI" for running the SBOM tooling. GitHub renders these inputs as
+# a form on the Actions tab (Run workflow ▸). Also runs weekly so the dashboard
+# stays fresh without anyone clicking a button.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Preset target (fills sensible defaults). Choose 'custom' to drive every field yourself."
+        type: choice
+        default: loop
+        options:
+          - loop
+          - custom
+      repository:
+        description: "owner/name to analyze (used for 'custom', or to override a preset)."
+        type: string
+        default: ""
+      ref:
+        description: "Branch / tag / commit."
+        type: string
+        default: ""
+      ipa_url:
+        description: "Optional URL to a prebuilt .ipa for binary SBOM (mobile targets)."
+        type: string
+        default: ""
+      coverage_check:
+        description: "Run GHSA + OSV vulnerability-coverage analysis."
+        type: boolean
+        default: true
+      fail_on_coverage_miss:
+        type: boolean
+        default: false
+      publish_dashboard:
+        description: "Publish result to the dashboard data branch."
+        type: boolean
+        default: true
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      repository: ${{ steps.p.outputs.repository }}
+      ref: ${{ steps.p.outputs.ref }}
+      slug: ${{ steps.p.outputs.slug }}
+      display_name: ${{ steps.p.outputs.display_name }}
+      project_name: ${{ steps.p.outputs.project_name }}
+    steps:
+      - id: p
+        env:
+          TARGET: ${{ github.event_name == 'schedule' && 'loop' || inputs.target }}
+          IN_REPO: ${{ inputs.repository }}
+          IN_REF: ${{ inputs.ref }}
+        run: |
+          # Preset defaults; explicit inputs win when provided.
+          case "$TARGET" in
+            loop)
+              repo="${IN_REPO:-tidepool-org/LoopWorkspace}"
+              ref="${IN_REF:-main}"
+              slug="loop"; name="Tidepool Loop"; project="Tidepool Loop"
+              ;;
+            *)
+              repo="$IN_REPO"; ref="$IN_REF"
+              slug=""; name=""; project=""
+              ;;
+          esac
+          {
+            echo "repository=$repo"
+            echo "ref=$ref"
+            echo "slug=$slug"
+            echo "display_name=$name"
+            echo "project_name=$project"
+          } >> "$GITHUB_OUTPUT"
+
+  sbom:
+    needs: resolve
+    uses: ./.github/workflows/sbom.yml
+    with:
+      repository: ${{ needs.resolve.outputs.repository }}
+      ref: ${{ needs.resolve.outputs.ref }}
+      analyzer: ios-swift
+      target_slug: ${{ needs.resolve.outputs.slug }}
+      display_name: ${{ needs.resolve.outputs.display_name }}
+      project_name: ${{ needs.resolve.outputs.project_name }}
+      ipa_url: ${{ github.event_name == 'workflow_dispatch' && inputs.ipa_url || '' }}
+      coverage_check: ${{ github.event_name != 'workflow_dispatch' || inputs.coverage_check }}
+      fail_on_coverage_miss: ${{ github.event_name == 'workflow_dispatch' && inputs.fail_on_coverage_miss || false }}
+      publish_dashboard: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_dashboard }}
+    secrets:
+      repo_token: ${{ secrets.SBOM_REPO_TOKEN }}
+      ghsa_token: ${{ secrets.SBOM_GHSA_TOKEN }}
+      dashboard_token: ${{ secrets.SBOM_DASHBOARD_TOKEN }}

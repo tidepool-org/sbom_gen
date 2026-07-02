@@ -1,0 +1,582 @@
+"""Smoke tests for stdlib SBOM generators (no third-party deps)."""
+import contextlib
+import io
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+import datetime as dt  # noqa: E402
+
+import ipa_sbom as ipa  # noqa: E402
+import lifecycle as lc  # noqa: E402
+import sbom_common  # noqa: E402
+import unified_sbom as us  # noqa: E402
+import vuln_coverage as vc  # noqa: E402
+
+_MIN_PLIST = (
+    b'<?xml version="1.0" encoding="UTF-8"?>'
+    b'<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+    b'"http://www.apple.com/DTDs/PropertyList-1.0.dtd">'
+    b'<plist version="1.0"><dict>'
+    b'<key>CFBundleIdentifier</key><string>org.example.app</string>'
+    b'<key>CFBundleShortVersionString</key><string>1.0</string>'
+    b'<key>CFBundleVersion</key><string>1</string>'
+    b'</dict></plist>'
+)
+
+
+class TestSbomCommon(unittest.TestCase):
+    def test_validate_accepts_minimal_shape(self):
+        doc = {
+            "spdxVersion": "SPDX-2.3",
+            "dataLicense": "CC0-1.0",
+            "SPDXID": "SPDXRef-DOCUMENT",
+            "name": "x",
+            "documentNamespace": "https://example/ns",
+            "creationInfo": {"created": "2020-01-01T00:00:00Z", "creators": ["Tool: test"]},
+            "packages": [{"SPDXID": "SPDXRef-root", "name": "Root"}],
+            "relationships": [
+                {"spdxElementId": "SPDXRef-DOCUMENT", "relatedSpdxElement": "SPDXRef-root", "relationshipType": "DESCRIBES"},
+            ],
+        }
+        sbom_common.validate_spdx_23_document(doc)
+
+    def test_validate_rejects_bad_version(self):
+        doc = {"spdxVersion": "SPDX-9.9", "dataLicense": "CC0-1.0", "SPDXID": "SPDXRef-DOCUMENT", "name": "x", "documentNamespace": "n", "creationInfo": {"created": "c", "creators": []}, "packages": [{"SPDXID": "a", "name": "b"}], "relationships": [{"spdxElementId": "a", "relatedSpdxElement": "b", "relationshipType": "DESCRIBES"}]}
+        with self.assertRaises(ValueError):
+            sbom_common.validate_spdx_23_document(doc)
+
+
+class TestWrapperEntrypoint(unittest.TestCase):
+    def test_wrapper_help(self):
+        wrapper = os.path.join(ROOT, "tidepool_loop_sbom.py")
+        p = subprocess.run(["python3", wrapper, "--help"], capture_output=True, text=True, check=False)
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("--sourcedir", p.stdout)
+        self.assertIn("--fail-on-coverage-miss", p.stdout)
+
+
+class TestUnifiedSbom(unittest.TestCase):
+    def test_excludes_test_dep_by_default(self):
+        self.assertTrue(us.should_exclude_swiftpm_identity("LoopUITestingKit", include_test_deps=False))
+        self.assertFalse(us.should_exclude_swiftpm_identity("LoopUITestingKit", include_test_deps=True))
+        self.assertFalse(us.should_exclude_swiftpm_identity("swift-collections", include_test_deps=False))
+
+    def test_normalize_git_url(self):
+        self.assertEqual(us.normalize_git_url("git@github.com:foo/bar.git"), "https://github.com/foo/bar.git")
+
+    def test_sh_handles_missing_binary(self):
+        code, out, err = us.sh(["definitely-not-a-real-binary-12345"], pathlib.Path(ROOT))
+        self.assertEqual(code, 127)
+        self.assertEqual(out, "")
+        self.assertIn("No such file or directory", err)
+
+    def test_fail_on_coverage_miss_returns_nonzero(self):
+        with tempfile.TemporaryDirectory() as td:
+            subprocess.run(["git", "init"], cwd=td, check=True, capture_output=True, text=True)
+
+            outd = os.path.join(td, "out")
+            fake_report = {
+                "records": [
+                    {
+                        "name": "ZIPFoundation",
+                        "component_type": "swiftpm",
+                        "status": "unresolved_indeterminate_advisory_match",
+                        "reason": "commit pin",
+                        "potential_matches": [{"ghsa_id": "GHSA-c2cc-3569-6jh2"}],
+                    }
+                ],
+                "summary": {
+                    "total_analyzed": 1,
+                    "matched_advisories": 0,
+                    "unresolved": 1,
+                    "indeterminate": 1,
+                    "swift_or_github_blindspot_components": 1,
+                    "lookup_errors": 0,
+                    "resolved": 0,
+                },
+            }
+            argv = ["unified_sbom.py", "--source", td, "--output-dir", outd, "--fail-on-coverage-miss"]
+            with mock.patch.object(sys, "argv", argv), \
+                 mock.patch.object(us.vuln_coverage, "analyze_components", return_value=fake_report), \
+                 mock.patch.object(us, "preflight_ghsa_auth", return_value=None):
+                rc = us.main()
+            self.assertEqual(rc, 1)
+            self.assertTrue(os.path.isfile(os.path.join(outd, "coverage-misses.json")))
+
+    def test_preflight_ghsa_auth_passes_with_gh_token(self):
+        with mock.patch.dict(os.environ, {"GH_TOKEN": "x", "GITHUB_TOKEN": ""}, clear=False):
+            us.preflight_ghsa_auth()
+
+    def test_preflight_ghsa_auth_passes_with_github_token(self):
+        env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
+        env["GITHUB_TOKEN"] = "x"
+        with mock.patch.dict(os.environ, env, clear=True):
+            us.preflight_ghsa_auth()
+
+    def test_preflight_ghsa_auth_passes_when_gh_authed(self):
+        env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
+        with mock.patch.dict(os.environ, env, clear=True), \
+             mock.patch.object(us.subprocess, "run") as m_run:
+            m_run.return_value = mock.MagicMock(returncode=0, stdout="logged in", stderr="")
+            us.preflight_ghsa_auth()
+        m_run.assert_called_once()
+
+    def test_preflight_ghsa_auth_exits_when_unauthed(self):
+        env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
+        with mock.patch.dict(os.environ, env, clear=True), \
+             mock.patch.object(us.subprocess, "run") as m_run:
+            m_run.return_value = mock.MagicMock(returncode=1, stdout="", stderr="not logged in")
+            with self.assertRaises(SystemExit):
+                us.preflight_ghsa_auth()
+
+    def test_preflight_ghsa_auth_exits_when_gh_missing(self):
+        env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
+        with mock.patch.dict(os.environ, env, clear=True), \
+             mock.patch.object(us.subprocess, "run", side_effect=FileNotFoundError("gh")):
+            with self.assertRaises(SystemExit):
+                us.preflight_ghsa_auth()
+
+
+class TestVulnCoverage(unittest.TestCase):
+    def test_build_target_normalizes_swift_purl(self):
+        component = us.Component(
+            name="CryptoSwift",
+            component_type="swiftpm",
+            version="1.5.0",
+            source="Package.resolved",
+            classification="third-party-source",
+            download_location="https://github.com/krzyzanowskim/CryptoSwift.git",
+            purl="pkg:swift/github.com/krzyzanowskim/CryptoSwift@1.5.0",
+        )
+        target = vc.build_target(component)
+        self.assertEqual(target.package_key, "github.com/krzyzanowskim/CryptoSwift")
+        self.assertEqual(target.normalized_version, "1.5.0")
+        self.assertEqual(target.coverage_state, "ecosystem_blindspot")
+
+    def test_build_target_commit_pin_indeterminate(self):
+        component = us.Component(
+            name="ZIPFoundation",
+            component_type="swiftpm",
+            version="c67b7509",
+            source="Package.resolved",
+            classification="third-party-source",
+            download_location="https://github.com/LoopKit/ZIPFoundation.git",
+            purl="pkg:github/LoopKit/ZIPFoundation@c67b7509",
+        )
+        target = vc.build_target(component)
+        self.assertEqual(target.coverage_state, "commit_pinned_indeterminate")
+        self.assertEqual(target.revision, "c67b7509")
+
+    def test_analyze_components_marks_matched_advisory(self):
+        component = us.Component(
+            name="ZIPFoundation",
+            component_type="swiftpm",
+            version="0.9.17",
+            source="Package.resolved",
+            classification="third-party-source",
+            download_location="https://github.com/weichsel/ZIPFoundation.git",
+            purl="pkg:swift/github.com/weichsel/ZIPFoundation@0.9.17",
+        )
+
+        class FakeClient:
+            def fetch(self, package_key: str, ecosystem: str = "swift"):
+                return [
+                    {
+                        "ghsa_id": "GHSA-c2cc-3569-6jh2",
+                        "severity": "high",
+                        "summary": "Path traversal",
+                        "html_url": "https://github.com/advisories/GHSA-c2cc-3569-6jh2",
+                        "vulnerabilities": [
+                            {
+                                "package": {"name": "github.com/weichsel/ZIPFoundation"},
+                                "vulnerable_version_range": "<= 0.9.17",
+                                "first_patched_version": "0.9.18",
+                            }
+                        ],
+                    }
+                ]
+
+        report = vc.analyze_components([component], ghsa_client=FakeClient(), enable_osv=False)
+        self.assertEqual(report["summary"]["matched_advisories"], 1)
+        self.assertEqual(report["records"][0]["status"], "matched_advisory")
+
+    def test_analyze_components_merges_osv_provider(self):
+        component = us.Component(
+            name="CryptoSwift",
+            component_type="swiftpm",
+            version="1.5.0",
+            source="Package.resolved",
+            classification="third-party-source",
+            download_location="https://github.com/krzyzanowskim/CryptoSwift",
+            purl="pkg:swift/github.com/krzyzanowskim/CryptoSwift@1.5.0",
+        )
+
+        class EmptyGhsaClient:
+            def fetch(self, package_key: str, ecosystem: str = "swift"):
+                return []
+
+        class FakeOsvClient:
+            def fetch(self, package_key: str, *, version=None, commit=None, ecosystem="SwiftURL"):
+                return [
+                    {
+                        "id": "OSV-TEST-1",
+                        "aliases": ["GHSA-test-1234"],
+                        "summary": "Test OSV vuln",
+                        "affected": [
+                            {
+                                "ranges": [
+                                    {
+                                        "type": "SEMVER",
+                                        "events": [{"introduced": "1.0.0"}, {"fixed": "2.0.0"}],
+                                    }
+                                ]
+                            }
+                        ],
+                    }
+                ]
+
+        report = vc.analyze_components(
+            [component],
+            ghsa_client=EmptyGhsaClient(),
+            osv_client=FakeOsvClient(),
+            enable_ghsa=True,
+            enable_osv=True,
+        )
+        self.assertEqual(report["summary"]["matched_advisories"], 1)
+        self.assertEqual(report["records"][0]["status"], "matched_advisory")
+        self.assertEqual(report["records"][0]["potential_matches"][0]["provider"], "osv")
+
+
+class TestHttpOsvClient(unittest.TestCase):
+    """Direct unit tests for HttpOsvClient request shape (OSV oneof contract)."""
+
+    def _mock_response(self, payload):
+        m = mock.MagicMock()
+        m.read.return_value = json.dumps(payload).encode("utf-8")
+        m.__enter__.return_value = m
+        m.__exit__.return_value = False
+        return m
+
+    def test_version_and_commit_issues_two_queries_and_dedupes(self):
+        client = vc.HttpOsvClient(timeout_seconds=5)
+        captured_bodies = []
+
+        def fake_urlopen(req, timeout=None):
+            captured_bodies.append(json.loads(req.data.decode("utf-8")))
+            # Both queries return the same advisory; dedupe should leave 1.
+            return self._mock_response({"vulns": [{"id": "OSV-DUP-1", "summary": "x"}]})
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            result = client.fetch(
+                "github.com/Alamofire/Alamofire",
+                version="5.10.2",
+                commit="513364f870f6bfc468f9d2ff0a95caccc10044c5",
+            )
+
+        self.assertEqual(len(captured_bodies), 2)
+        self.assertIn("version", captured_bodies[0])
+        self.assertNotIn("commit", captured_bodies[0])
+        self.assertEqual(captured_bodies[0]["version"], "5.10.2")
+        self.assertIn("commit", captured_bodies[1])
+        self.assertNotIn("version", captured_bodies[1])
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["id"], "OSV-DUP-1")
+
+    def test_version_only_issues_one_query(self):
+        client = vc.HttpOsvClient(timeout_seconds=5)
+        captured_bodies = []
+
+        def fake_urlopen(req, timeout=None):
+            captured_bodies.append(json.loads(req.data.decode("utf-8")))
+            return self._mock_response({"vulns": []})
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            client.fetch("github.com/x/y", version="1.0.0")
+
+        self.assertEqual(len(captured_bodies), 1)
+        self.assertEqual(captured_bodies[0].get("version"), "1.0.0")
+        self.assertNotIn("commit", captured_bodies[0])
+
+    def test_commit_only_issues_one_query(self):
+        client = vc.HttpOsvClient(timeout_seconds=5)
+        captured_bodies = []
+
+        def fake_urlopen(req, timeout=None):
+            captured_bodies.append(json.loads(req.data.decode("utf-8")))
+            return self._mock_response({"vulns": []})
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            client.fetch("github.com/x/y", commit="abc123")
+
+        self.assertEqual(len(captured_bodies), 1)
+        self.assertEqual(captured_bodies[0].get("commit"), "abc123")
+        self.assertNotIn("version", captured_bodies[0])
+
+    def test_partial_failure_returns_other_querys_results(self):
+        client = vc.HttpOsvClient(timeout_seconds=5)
+        call_count = {"n": 0}
+
+        def fake_urlopen(req, timeout=None):
+            call_count["n"] += 1
+            if call_count["n"] == 1:
+                import urllib.error
+                raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, None)
+            return self._mock_response({"vulns": [{"id": "OSV-OK-1"}]})
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            result = client.fetch("github.com/x/y", version="1.0.0", commit="abc")
+
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["id"], "OSV-OK-1")
+
+    def test_all_failures_raises(self):
+        client = vc.HttpOsvClient(timeout_seconds=5)
+
+        def fake_urlopen(req, timeout=None):
+            import urllib.error
+            raise urllib.error.HTTPError(req.full_url, 500, "Server Error", {}, None)
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            with self.assertRaises(RuntimeError):
+                client.fetch("github.com/x/y", version="1.0.0", commit="abc")
+
+
+class TestLifecycle(unittest.TestCase):
+    NOW = dt.datetime(2026, 5, 22, tzinfo=dt.timezone.utc)
+
+    def _component(self, **overrides):
+        defaults = dict(
+            name="Alamofire",
+            component_type="swiftpm",
+            version="5.10.2",
+            source="Package.resolved",
+            classification="third-party-source",
+            download_location="https://github.com/Alamofire/Alamofire",
+            purl="pkg:swift/github.com/Alamofire/Alamofire@5.10.2",
+        )
+        defaults.update(overrides)
+        return us.Component(**defaults)
+
+    def test_extract_owner_repo_from_purl(self):
+        c = self._component(purl="pkg:github/Alamofire/Alamofire@x", download_location="NOASSERTION")
+        self.assertEqual(lc._extract_github_owner_repo(c), "Alamofire/Alamofire")
+
+    def test_extract_owner_repo_from_download_location_when_purl_missing(self):
+        c = self._component(purl=None, download_location="https://github.com/Alamofire/Alamofire.git")
+        self.assertEqual(lc._extract_github_owner_repo(c), "Alamofire/Alamofire")
+
+    def test_extract_owner_repo_returns_none_for_non_github(self):
+        c = self._component(purl=None, download_location="https://gitlab.com/x/y")
+        self.assertIsNone(lc._extract_github_owner_repo(c))
+
+    def test_classify_archived_returns_abandoned(self):
+        rec = lc.classify(
+            repo_meta={"archived": True, "pushed_at": "2024-01-15T00:00:00Z"},
+            staleness_days=None, now=self.NOW,
+        )
+        self.assertEqual(rec.support_level, "abandoned")
+        self.assertEqual(rec.end_of_support_date, "2024-01-15")
+        self.assertEqual(rec.source, "gh_api_archived")
+
+    def test_classify_disabled_returns_abandoned(self):
+        rec = lc.classify(
+            repo_meta={"disabled": True, "pushed_at": "2024-01-15T00:00:00Z"},
+            staleness_days=None, now=self.NOW,
+        )
+        self.assertEqual(rec.support_level, "abandoned")
+        self.assertEqual(rec.source, "gh_api_disabled")
+
+    def test_classify_strict_recent_push_is_active(self):
+        # 30 days before NOW
+        recent = (self.NOW - dt.timedelta(days=30)).isoformat()
+        rec = lc.classify(repo_meta={"pushed_at": recent}, staleness_days=None, now=self.NOW)
+        self.assertEqual(rec.support_level, "actively maintained")
+        self.assertIsNone(rec.end_of_support_date)
+
+    def test_classify_strict_old_push_is_unknown(self):
+        # 500 days before NOW
+        old = (self.NOW - dt.timedelta(days=500)).isoformat()
+        rec = lc.classify(repo_meta={"pushed_at": old}, staleness_days=None, now=self.NOW)
+        self.assertEqual(rec.support_level, "unknown")
+        self.assertEqual(rec.source, "strict_no_inference")
+
+    def test_classify_heuristic_old_push_is_no_longer_maintained(self):
+        old = (self.NOW - dt.timedelta(days=500)).isoformat()
+        rec = lc.classify(repo_meta={"pushed_at": old}, staleness_days=365, now=self.NOW)
+        self.assertEqual(rec.support_level, "no longer maintained")
+        self.assertEqual(rec.source, "heuristic_staleness")
+
+    def test_classify_heuristic_recent_within_threshold_is_active(self):
+        recent = (self.NOW - dt.timedelta(days=100)).isoformat()
+        rec = lc.classify(repo_meta={"pushed_at": recent}, staleness_days=180, now=self.NOW)
+        self.assertEqual(rec.support_level, "actively maintained")
+
+    def test_classify_empty_meta_is_unknown(self):
+        rec = lc.classify(repo_meta={}, staleness_days=None, now=self.NOW)
+        self.assertEqual(rec.support_level, "unknown")
+        self.assertEqual(rec.source, "lookup_unavailable")
+
+    def test_classify_missing_pushed_at_is_unknown(self):
+        rec = lc.classify(repo_meta={"name": "x"}, staleness_days=None, now=self.NOW)
+        self.assertEqual(rec.support_level, "unknown")
+        self.assertEqual(rec.source, "gh_api_missing_pushed_at")
+
+    def test_firebase_exception_matches_by_purl(self):
+        c = self._component(
+            name="FirebaseCrashlytics",
+            purl="pkg:cocoapods/FirebaseCrashlytics@8.9.0",
+            download_location="NOASSERTION",
+        )
+        exc = lc._exception_for(c)
+        self.assertIsNotNone(exc)
+        self.assertEqual(exc.support_level, "no longer maintained")
+        self.assertEqual(exc.end_of_support_date, "2022-10-12")
+
+    def test_nanopb_exception_matches(self):
+        c = self._component(
+            name="nanopb",
+            purl="pkg:cocoapods/nanopb@2.30908.0",
+            download_location="NOASSERTION",
+        )
+        exc = lc._exception_for(c)
+        self.assertIsNotNone(exc)
+        self.assertIn("nanopb", exc.comment)
+
+    def test_no_exception_returns_none(self):
+        c = self._component()
+        self.assertIsNone(lc._exception_for(c))
+
+    def test_enrich_components_uses_exception_short_circuit(self):
+        c_firebase = self._component(
+            name="FirebaseCrashlytics",
+            purl="pkg:cocoapods/FirebaseCrashlytics@8.9.0",
+            download_location="NOASSERTION",
+        )
+
+        class FailIfCalled:
+            def fetch(self, owner_repo):
+                raise AssertionError("should not call gh api for an exception-matched component")
+
+        records = lc.enrich_components([c_firebase], client=FailIfCalled(), now=self.NOW)
+        self.assertEqual(records[0]["support_level"], "no longer maintained")
+        self.assertEqual(records[0]["end_of_support_date"], "2022-10-12")
+        self.assertTrue(records[0]["source"].startswith("exception:"))
+
+    def test_enrich_components_handles_no_github_origin(self):
+        c = self._component(purl=None, download_location="https://gitlab.com/x/y")
+
+        class EmptyClient:
+            def fetch(self, owner_repo):
+                return {}
+
+        records = lc.enrich_components([c], client=EmptyClient(), now=self.NOW)
+        self.assertEqual(records[0]["support_level"], "unknown")
+        self.assertEqual(records[0]["source"], "no_github_origin")
+
+    def test_enrich_components_dedupes_lookups_per_repo(self):
+        c1 = self._component()
+        c2 = self._component(name="AlamofireSession")  # same repo, different display name
+
+        recent = (self.NOW - dt.timedelta(days=10)).isoformat()
+        call_count = {"n": 0}
+
+        class CountingClient:
+            def fetch(self, owner_repo):
+                call_count["n"] += 1
+                return {"pushed_at": recent}
+
+        records = lc.enrich_components([c1, c2], client=CountingClient(), now=self.NOW)
+        self.assertEqual(call_count["n"], 1)
+        self.assertEqual(records[0]["support_level"], "actively maintained")
+        self.assertEqual(records[1]["support_level"], "actively maintained")
+
+    def test_summarize_counts(self):
+        records = [
+            {"support_level": "actively maintained"},
+            {"support_level": "actively maintained"},
+            {"support_level": "abandoned"},
+            {"support_level": "unknown"},
+        ]
+        counts = lc.summarize(records)
+        self.assertEqual(counts["actively maintained"], 2)
+        self.assertEqual(counts["abandoned"], 1)
+        self.assertEqual(counts["unknown"], 1)
+        self.assertEqual(counts["no longer maintained"], 0)
+        self.assertEqual(counts["total"], 4)
+
+
+class TestIpaSbom(unittest.TestCase):
+    def test_kind_from_path(self):
+        p = os.path.join("Foo.app", "PlugIns", "X.appex")
+        self.assertEqual(ipa.kind_from_path(p), "appex")
+        self.assertEqual(ipa.kind_from_path(os.path.join("Frameworks", "Y.framework")), "framework")
+
+    def test_unpack_ipa_single_app(self):
+        with tempfile.TemporaryDirectory() as td:
+            ipa_path = os.path.join(td, "one.ipa")
+            with zipfile.ZipFile(ipa_path, "w") as z:
+                z.writestr("Payload/App.app/Info.plist", _MIN_PLIST)
+            ext = os.path.join(td, "extract")
+            os.makedirs(ext)
+            app = ipa.unpack_ipa(ipa_path, ext)
+            self.assertTrue(app.endswith(os.path.join("Payload", "App.app")))
+
+    def test_unpack_ipa_rejects_multiple_apps(self):
+        with tempfile.TemporaryDirectory() as td:
+            ipa_path = os.path.join(td, "two.ipa")
+            with zipfile.ZipFile(ipa_path, "w") as z:
+                z.writestr("Payload/A.app/Info.plist", _MIN_PLIST)
+                z.writestr("Payload/B.app/Info.plist", _MIN_PLIST)
+            ext = os.path.join(td, "out")
+            os.makedirs(ext)
+            with self.assertRaises(SystemExit):
+                ipa.unpack_ipa(ipa_path, ext)
+
+    def test_write_binary_sbom_minimal_app(self):
+        with tempfile.TemporaryDirectory() as appd, tempfile.TemporaryDirectory() as outd:
+            os.makedirs(os.path.join(appd, "Minimal.app"))
+            with open(os.path.join(appd, "Minimal.app", "Info.plist"), "wb") as f:
+                f.write(_MIN_PLIST)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ipa.write_binary_sbom(os.path.join(appd, "Minimal.app"), "dir://test", outd)
+            out_json = os.path.join(outd, "tidepool-loop-binary-sbom.spdx.json")
+            self.assertTrue(os.path.isfile(out_json))
+            with open(out_json) as f:
+                doc = json.load(f)
+            self.assertEqual(doc.get("spdxVersion"), "SPDX-2.3")
+            self.assertEqual(len(doc.get("packages", [])), 1)
+
+
+class TestCommittedArtifacts(unittest.TestCase):
+    """If checked-in SBOM samples exist, ensure they still pass minimal validation."""
+
+    def test_loop_output_manifest_sbom_if_present(self):
+        path = os.path.join(ROOT, "loop_output", "tidepool-loop-sbom.spdx.json")
+        if not os.path.isfile(path):
+            self.skipTest(f"no sample at {path}")
+        with open(path) as f:
+            doc = json.load(f)
+        sbom_common.validate_spdx_23_document(doc, min_packages=1)
+
+    def test_loop_output_binary_sbom_if_present(self):
+        path = os.path.join(ROOT, "loop_output_binary", "tidepool-loop-binary-sbom.spdx.json")
+        if not os.path.isfile(path):
+            self.skipTest(f"no sample at {path}")
+        with open(path) as f:
+            doc = json.load(f)
+        sbom_common.validate_spdx_23_document(doc, min_packages=1)
+
+
+if __name__ == "__main__":
+    unittest.main()

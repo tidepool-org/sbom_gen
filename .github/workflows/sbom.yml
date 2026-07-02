@@ -1,0 +1,250 @@
+name: SBOM (reusable)
+
+# Reusable SBOM generation workflow. Other Tidepool repos call this via:
+#
+#   jobs:
+#     sbom:
+#       uses: tidepool-org/sbom_gen/.github/workflows/sbom.yml@v1
+#       with:
+#         repository: ${{ github.repository }}
+#         ref: ${{ github.sha }}
+#       secrets: inherit
+#
+# It acquires the target source, runs the SBOM analyzer container, renders a
+# job summary, uploads the evidence bundle as artifacts, and (optionally)
+# publishes a normalized record to the central `sbom-data` branch that feeds
+# the GitHub Pages dashboard.
+
+on:
+  workflow_call:
+    inputs:
+      repository:
+        description: "Target repo in owner/name form. Checked out with submodules + auth (preferred, required for private repos)."
+        type: string
+        default: ""
+      repo_url:
+        description: "Git clone URL. Used only when `repository` is empty (public repos / external URLs cloned inside the container)."
+        type: string
+        default: ""
+      ref:
+        description: "Branch, tag, or commit to analyze."
+        type: string
+        default: ""
+      analyzer:
+        description: "Analyzer id. Currently 'ios-swift'. New ecosystems (e.g. 'node-web' for blip) map to new images/entrypoints."
+        type: string
+        default: "ios-swift"
+      target_slug:
+        description: "Dashboard slug (e.g. loop, blip). Derived from display name if empty."
+        type: string
+        default: ""
+      display_name:
+        description: "Human-friendly target name shown on the dashboard."
+        type: string
+        default: ""
+      project_name:
+        description: "Override root SPDX package name."
+        type: string
+        default: ""
+      scheme_path:
+        description: "Optional .xcscheme path relative to source (ios-swift analyzer)."
+        type: string
+        default: ""
+      namespace_base:
+        type: string
+        default: "https://sbom.tidepool.org/spdxdocs"
+      include_test_deps:
+        type: boolean
+        default: false
+      coverage_check:
+        description: "Run GHSA + OSV vulnerability-coverage analysis."
+        type: boolean
+        default: true
+      fail_on_coverage_miss:
+        description: "Fail the job when unresolved coverage misses remain."
+        type: boolean
+        default: false
+      ipa_url:
+        description: "Optional URL to a prebuilt .ipa for binary SBOM. Downloaded and mounted read-only."
+        type: string
+        default: ""
+      image:
+        description: "SBOM analyzer container image."
+        type: string
+        default: "ghcr.io/tidepool-org/sbom_gen:latest"
+      tools_ref:
+        description: "Ref of tidepool-org/sbom_gen to source the dashboard scripts from."
+        type: string
+        default: "main"
+      publish_dashboard:
+        description: "Publish a normalized record to the sbom-data branch (requires dashboard_token)."
+        type: boolean
+        default: false
+    secrets:
+      repo_token:
+        description: "Token with read access to the target repository (defaults to GITHUB_TOKEN if omitted)."
+        required: false
+      ghsa_token:
+        description: "Token for GHSA advisory lookups inside the container (gh api)."
+        required: false
+      dashboard_token:
+        description: "Token with write access to tidepool-org/sbom_gen for publishing dashboard records."
+        required: false
+    outputs:
+      component_count:
+        description: "Number of components in the generated SBOM."
+        value: ${{ jobs.generate.outputs.component_count }}
+      unresolved:
+        description: "Unresolved vulnerability-coverage count."
+        value: ${{ jobs.generate.outputs.unresolved }}
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    outputs:
+      component_count: ${{ steps.summ.outputs.component_count }}
+      unresolved: ${{ steps.summ.outputs.unresolved }}
+    steps:
+      - name: Checkout SBOM tooling (dashboard scripts)
+        uses: actions/checkout@v4
+        with:
+          repository: tidepool-org/sbom_gen
+          ref: ${{ inputs.tools_ref }}
+          path: _sbom_tools
+
+      - name: Checkout target source (with submodules)
+        if: inputs.repository != ''
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
+          submodules: recursive
+          fetch-depth: 0
+          token: ${{ secrets.repo_token || github.token }}
+          path: target
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Pull analyzer image
+        run: docker pull "${{ inputs.image }}"
+
+      - name: Fetch optional IPA
+        id: ipa
+        if: inputs.ipa_url != ''
+        run: |
+          mkdir -p inputs
+          curl -fsSL "${{ inputs.ipa_url }}" -o inputs/target.ipa
+          echo "mounted=1" >> "$GITHUB_OUTPUT"
+
+      - name: Run SBOM analyzer
+        env:
+          IMAGE: ${{ inputs.image }}
+          USE_CHECKOUT: ${{ inputs.repository != '' }}
+          IPA_MOUNTED: ${{ steps.ipa.outputs.mounted }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts_out
+          args=(--rm
+            -e OUTPUT_DIR=/out
+            -v "$PWD/artifacts_out:/out"
+            -e NAMESPACE_BASE=${{ inputs.namespace_base }}
+            -e COVERAGE_CHECK=${{ inputs.coverage_check && '1' || '0' }}
+            -e INCLUDE_TEST_DEPS=${{ inputs.include_test_deps && '1' || '0' }}
+            -e FAIL_ON_COVERAGE_MISS=${{ inputs.fail_on_coverage_miss && '1' || '0' }}
+          )
+          [ -n "${{ inputs.project_name }}" ] && args+=(-e PROJECT_NAME="${{ inputs.project_name }}")
+          [ -n "${{ inputs.scheme_path }}" ]  && args+=(-e SCHEME_PATH="${{ inputs.scheme_path }}")
+
+          if [ "$USE_CHECKOUT" = "true" ]; then
+            args+=(-e SOURCE_DIR=/src -v "$PWD/target:/src")
+          else
+            args+=(-e REPO_URL="${{ inputs.repo_url }}")
+            [ -n "${{ inputs.ref }}" ] && args+=(-e REPO_REF="${{ inputs.ref }}")
+          fi
+
+          if [ "${IPA_MOUNTED:-}" = "1" ]; then
+            args+=(-e IPA_PATH=/inputs/target.ipa -v "$PWD/inputs/target.ipa:/inputs/target.ipa:ro")
+          fi
+
+          if [ -n "${{ secrets.ghsa_token }}" ]; then
+            args+=(-e GITHUB_TOKEN="${{ secrets.ghsa_token }}" -e GH_TOKEN="${{ secrets.ghsa_token }}")
+          fi
+
+          docker run "${args[@]}" "$IMAGE"
+
+      - name: Normalize record for dashboard
+        id: summ
+        run: |
+          set -euo pipefail
+          python3 _sbom_tools/dashboard/normalize.py \
+            --artifacts-dir artifacts_out \
+            --out artifacts_out/record.json \
+            --target "${{ inputs.target_slug }}" \
+            --display-name "${{ inputs.display_name }}" \
+            --analyzer "${{ inputs.analyzer }}" \
+            --repo-url "${{ inputs.repository != '' && format('https://github.com/{0}.git', inputs.repository) || inputs.repo_url }}" \
+            --ref "${{ inputs.ref }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --run-id "${{ github.run_id }}"
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          r = json.load(open("artifacts_out/record.json"))
+          print(f"component_count={r.get('components',{}).get('total',0)}")
+          print(f"unresolved={r.get('coverage',{}).get('unresolved',0)}")
+          PY
+
+      - name: Write job summary
+        if: always()
+        run: |
+          {
+            echo "# SBOM: ${{ inputs.display_name || inputs.repository || inputs.repo_url }}"
+            echo
+            echo "- Analyzer: \`${{ inputs.analyzer }}\`  |  Ref: \`${{ inputs.ref || 'default' }}\`"
+            echo
+            if [ -f artifacts_out/summary.txt ]; then
+              echo '```'
+              cat artifacts_out/summary.txt
+              echo '```'
+            fi
+            if [ -f artifacts_out/coverage-misses.md ]; then
+              echo
+              echo "## Coverage misses"
+              echo
+              echo "<details><summary>Unresolved coverage triage</summary>"
+              echo
+              cat artifacts_out/coverage-misses.md
+              echo
+              echo "</details>"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload evidence bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ inputs.target_slug || 'target' }}-${{ github.run_id }}
+          path: artifacts_out
+          if-no-files-found: warn
+
+      - name: Publish record to dashboard data branch
+        if: inputs.publish_dashboard && success()
+        env:
+          DASH_TOKEN: ${{ secrets.dashboard_token }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DASH_TOKEN:-}" ]; then
+            echo "publish_dashboard=true but no dashboard_token secret provided; skipping publish." >&2
+            exit 0
+          fi
+          bash _sbom_tools/dashboard/publish_record.sh \
+            "$PWD/artifacts_out/record.json" \
+            "${{ github.run_id }}"
