@@ -4,6 +4,19 @@ All notable changes to this repository are documented here. The format is inspir
 
 ## [Unreleased]
 
+### Fixed (2026-08-25 external review remediation)
+
+- **OSV multi-interval false negative** (`vuln_coverage.py`): `_version_in_osv_events` tracked a single mutable flag, so a later `introduced` event reset state and versions inside an earlier affected interval reported unaffected. Rewritten as interval accumulation over `[introduced, fixed)` / `[introduced, last_affected]` pairs. 7 new regression tests.
+- **Production SwiftPM scope** : `unified_sbom.py` recursively parsed every `Package.resolved`, pulling DIY and plugin sub-workspace dependencies into the production SBOM (contradicting the skill.md pin-resolution rule). New repeatable `--swiftpm-lockfile` restriction; `tidepool_loop_sbom.py` defaults to the integrating workspace lockfile when present (`--all-swiftpm-lockfiles` opts out). Metadata now records `swiftpm_scope` plus used-vs-discovered lockfiles.
+- **CVE-2023-39138 evidence**: the filled KVA and CVE-AUDIT cited NVD for CVSS 7.5/network/fix-0.9.17; the live NVD/GHSA records say 7.8, `AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H`, fixed 0.9.18. Corrected, with raw advisory JSON captured under `advisories/` and a consistency test (`TestEvidenceConsistency`) that fails if the tracked KVA drifts from the captured sources.
+- **SPDX semantics**: `documentNamespace` embedded unescaped project names (invalid URI) and repeated across reruns at the same commit (violating per-document uniqueness); now slugged + unique-suffixed. Third-party packages no longer claim `Organization: Tidepool` as supplier (now `NOASSERTION`; only the tidepool support group asserts Tidepool).
+- **Zero-component scans**: `unified_sbom.py` exits 3 when no components are discovered (a root-only SPDX previously satisfied `min_packages=1`, letting wrong-ecosystem scans succeed). `--allow-empty` opts out.
+- **Reusable workflow**: fails fast on any `analyzer` other than `ios-swift` instead of silently running the iOS analyzer; new `include_dexcom` / `allow_empty` inputs plumb through `INCLUDE_DEXCOM` / `ALLOW_EMPTY` (plus `SWIFTPM_ALL_LOCKFILES`) container envs; the direct-clone path uses `--recurse-submodules` and re-syncs after ref checkout; `tools_ref` defaults to `github.job_workflow_sha` instead of floating `main`; docs no longer reference a nonexistent `@v1` tag.
+- **Metadata counts**: per-type counts were computed pre-Dexcom-filter while the total was post-filter; `component_counts()` now counts the final set and reports `dexcom_excluded_components`.
+- **Dashboard coverage bar**: read a nonexistent `matched` key (summary key is `matched_advisories`), so the matched segment was always zero-width; also double-counted matched inside resolved.
+- **Binary SBOM purl type**: `pkg:apple` is not a registered purl type; bundle purls are now `pkg:generic`.
+- **Committed-artifact tests**: referenced obsolete `loop_output/` + `loop_output_binary/` paths and skipped unconditionally; now validate the actual local evidence bundles and require at least one dependency package.
+
 ### Added
 
 - **Support-group partition** (2026-08-25, per Apex partner discussion with Jake): every component is assigned a `support_group` — `partner` (vendor-provided maintenance/support: Firebase/Crashlytics umbrella, Dexcom iCGM SDK), `tidepool` (Tidepool-developed/shipped: `tidepool-org` repos incl. forks, plus release-target binaries), or `oss` (purely community open source; no vendor support). Surfaced in `component-inventory.json`, SPDX package `description` (`support-group:<group>`), `generation-metadata.json` (`counts.support_groups`), `summary.txt`, dashboard records (`by_support_group`), and three new per-group SPDX documents: `sbom-partner.spdx.json`, `sbom-oss.spdx.json`, `sbom-tidepool.spdx.json`.
