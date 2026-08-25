@@ -354,13 +354,24 @@ def build_target(component: Any) -> CoverageTarget:
 
 
 def _version_in_osv_events(version: str, events: Sequence[Dict[str, Any]]) -> Optional[bool]:
+    """Evaluate an OSV SEMVER event list against a version.
+
+    Builds the full set of [introduced, fixed)/[introduced, last_affected]
+    intervals and reports affected when the version falls in ANY of them.
+    Events are consumed in the order given (the OSV schema requires producers
+    to emit them sorted). Returns None when the version or any event value is
+    not parseable as x.y.z semver.
+    """
     parsed = _parse_semver(version)
     if parsed is None:
         return None
     if not events:
         return None
 
-    active = False
+    zero = (0, 0, 0)
+    intervals: List[Tuple[Tuple[int, int, int], Optional[Tuple[int, int, int]], bool]] = []
+    limits: List[Tuple[int, int, int]] = []
+    open_start: Optional[Tuple[int, int, int]] = None
     seen_known = False
     for event in events:
         if not isinstance(event, dict):
@@ -368,43 +379,51 @@ def _version_in_osv_events(version: str, events: Sequence[Dict[str, Any]]) -> Op
         if "introduced" in event:
             value = str(event.get("introduced") or "").strip()
             if value in {"", "0"}:
-                active = True
-                seen_known = True
+                intro = zero
             else:
                 intro = _parse_semver(value)
                 if intro is None:
                     return None
-                active = _compare(parsed, intro) >= 0
-                seen_known = True
+            if open_start is None:
+                open_start = intro
+            seen_known = True
         if "fixed" in event:
-            value = str(event.get("fixed") or "").strip()
-            fixed = _parse_semver(value)
+            fixed = _parse_semver(str(event.get("fixed") or "").strip())
             if fixed is None:
                 return None
-            if _compare(parsed, fixed) >= 0:
-                active = False
+            if open_start is not None:
+                intervals.append((open_start, fixed, False))
+                open_start = None
             seen_known = True
         if "last_affected" in event:
-            value = str(event.get("last_affected") or "").strip()
-            last_affected = _parse_semver(value)
+            last_affected = _parse_semver(str(event.get("last_affected") or "").strip())
             if last_affected is None:
                 return None
-            if _compare(parsed, last_affected) > 0:
-                active = False
-            else:
-                active = True
+            if open_start is not None:
+                intervals.append((open_start, last_affected, True))
+                open_start = None
             seen_known = True
         if "limit" in event:
-            value = str(event.get("limit") or "").strip()
-            limit = _parse_semver(value)
+            limit = _parse_semver(str(event.get("limit") or "").strip())
             if limit is None:
                 return None
-            if _compare(parsed, limit) >= 0:
-                active = False
+            limits.append(limit)
             seen_known = True
     if not seen_known:
         return None
-    return active
+    if open_start is not None:
+        intervals.append((open_start, None, False))
+    if any(_compare(parsed, limit) >= 0 for limit in limits):
+        return False
+    for start, end, end_inclusive in intervals:
+        if _compare(parsed, start) < 0:
+            continue
+        if end is None:
+            return True
+        cmp_end = _compare(parsed, end)
+        if cmp_end < 0 or (end_inclusive and cmp_end == 0):
+            return True
+    return False
 
 
 def _match_osv_vuln_against_version(vuln: Dict[str, Any], version: Optional[str]) -> Optional[bool]:

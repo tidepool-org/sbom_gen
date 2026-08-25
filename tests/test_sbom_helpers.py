@@ -480,6 +480,56 @@ class TestVulnCoverage(unittest.TestCase):
         self.assertEqual(report["summary"]["matched_advisories"], 1)
         self.assertEqual(report["records"][0]["status"], "matched_advisory")
 
+    def test_osv_events_version_in_first_of_multiple_intervals_is_affected(self):
+        events = [
+            {"introduced": "1.0.0"},
+            {"fixed": "2.0.0"},
+            {"introduced": "3.0.0"},
+            {"fixed": "4.0.0"},
+        ]
+        self.assertIs(vc._version_in_osv_events("1.5.0", events), True)
+
+    def test_osv_events_version_between_intervals_is_unaffected(self):
+        events = [
+            {"introduced": "1.0.0"},
+            {"fixed": "2.0.0"},
+            {"introduced": "3.0.0"},
+            {"fixed": "4.0.0"},
+        ]
+        self.assertIs(vc._version_in_osv_events("2.5.0", events), False)
+
+    def test_osv_events_version_in_trailing_open_interval_is_affected(self):
+        events = [
+            {"introduced": "1.0.0"},
+            {"fixed": "2.0.0"},
+            {"introduced": "3.0.0"},
+        ]
+        self.assertIs(vc._version_in_osv_events("3.5.0", events), True)
+
+    def test_osv_events_zero_introduced_with_later_interval_keeps_first_range(self):
+        events = [
+            {"introduced": "0"},
+            {"last_affected": "1.5.0"},
+            {"introduced": "2.0.0"},
+            {"fixed": "2.2.0"},
+        ]
+        self.assertIs(vc._version_in_osv_events("1.0.0", events), True)
+
+    def test_osv_events_single_interval_semantics_unchanged(self):
+        events = [{"introduced": "0"}, {"fixed": "0.9.18"}]
+        self.assertIs(vc._version_in_osv_events("0.9.16", events), True)
+        self.assertIs(vc._version_in_osv_events("0.9.18", events), False)
+
+    def test_osv_events_unparseable_version_returns_none(self):
+        events = [{"introduced": "1.0.0"}, {"fixed": "not-a-version"}]
+        self.assertIsNone(vc._version_in_osv_events("1.5.0", events))
+        self.assertIsNone(vc._version_in_osv_events("abc", [{"introduced": "0"}]))
+
+    def test_osv_events_limit_excludes_versions_at_or_beyond(self):
+        events = [{"introduced": "1.0.0"}, {"limit": "2.0.0"}]
+        self.assertIs(vc._version_in_osv_events("1.5.0", events), True)
+        self.assertIs(vc._version_in_osv_events("2.5.0", events), False)
+
     def test_analyze_components_merges_osv_provider(self):
         component = us.Component(
             name="CryptoSwift",
