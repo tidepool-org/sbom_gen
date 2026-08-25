@@ -81,28 +81,37 @@ class LifecycleException:
 # Hardcoded exceptions. Order matters — first match wins.
 # Maintenance: extend when a new vendor/binary channel surfaces or a previously
 # active channel reaches EOL. See skill.md for the Firebase Carthage history.
+#
+# Firebase publishes NO formal end-of-support dates for SDK lines, and the
+# Carthage binary distribution still exists (documented as experimental in
+# firebase-ios-sdk Carthage.md, verified 2026-08-25). The defensible claim for
+# the 8.9.x pins is that the release line is superseded and no longer receives
+# fixes — not a vendor EOS date. end_of_support_date is therefore None; do not
+# reintroduce a date without a citable vendor source.
 LIFECYCLE_EXCEPTIONS: List[LifecycleException] = [
     LifecycleException(
         label="firebase-carthage-8.9.x",
         support_level="no longer maintained",
-        end_of_support_date="2022-10-12",
-        comment="Firebase iOS SDK deprecated Carthage binary distribution after 9.x; "
-                "this is the legacy 8.9.x channel (Cartfile.resolved umbrella).",
+        end_of_support_date=None,
+        comment="Firebase 8.9.x release line (Cartfile.resolved umbrella) is superseded and "
+                "receives no fixes; only recent majors get updates. Firebase publishes no formal "
+                "EOS date for SDK lines (Carthage channel status verified 2026-08-25).",
         match_purl_prefix="pkg:cocoapods/Firebase",
     ),
     LifecycleException(
         label="google-firebase-carthage-8.9.x",
         support_level="no longer maintained",
-        end_of_support_date="2022-10-12",
-        comment="Google iOS dep distributed via the deprecated Firebase Carthage 8.9.x channel.",
+        end_of_support_date=None,
+        comment="Google iOS dep pinned via the superseded Firebase Carthage 8.9.x line; "
+                "no fixes land on this release line. No vendor EOS date published.",
         match_purl_prefix="pkg:cocoapods/Google",
     ),
     LifecycleException(
         label="nanopb-firebase-vendor-fork",
         support_level="no longer maintained",
-        end_of_support_date="2022-10-12",
-        comment="Pinned to legacy nanopb 0.3.9.8 (vendor-numbered 2.30908.0) via Firebase 8.9.x. "
-                "Upstream nanopb is active but this fork-pin is frozen at the Firebase Carthage era.",
+        end_of_support_date=None,
+        comment="Pinned to legacy nanopb 0.3.9.8 (vendor-numbered 2.30908.0) via the superseded "
+                "Firebase 8.9.x line. Upstream nanopb is active but this fork-pin is frozen.",
         match_purl_prefix="pkg:cocoapods/nanopb",
     ),
 ]

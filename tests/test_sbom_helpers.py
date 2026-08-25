@@ -966,7 +966,10 @@ class TestLifecycle(unittest.TestCase):
         exc = lc._exception_for(c)
         self.assertIsNotNone(exc)
         self.assertEqual(exc.support_level, "no longer maintained")
-        self.assertEqual(exc.end_of_support_date, "2022-10-12")
+        # Firebase publishes no formal EOS date for SDK lines and the Carthage
+        # distribution still exists (experimental); do not fabricate a date.
+        self.assertIsNone(exc.end_of_support_date)
+        self.assertIn("superseded", exc.comment)
 
     def test_nanopb_exception_matches(self):
         c = self._component(
@@ -995,7 +998,7 @@ class TestLifecycle(unittest.TestCase):
 
         records = lc.enrich_components([c_firebase], client=FailIfCalled(), now=self.NOW)
         self.assertEqual(records[0]["support_level"], "no longer maintained")
-        self.assertEqual(records[0]["end_of_support_date"], "2022-10-12")
+        self.assertIsNone(records[0]["end_of_support_date"])
         self.assertTrue(records[0]["source"].startswith("exception:"))
 
     def test_enrich_components_handles_no_github_origin(self):
