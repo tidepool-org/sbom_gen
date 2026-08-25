@@ -22,6 +22,7 @@ import platform
 import re
 import subprocess
 import sys
+import uuid
 from dataclasses import asdict, dataclass, replace
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -99,6 +100,12 @@ def spdx_id(prefix: str, content: str) -> str:
     h = hashlib.sha256(content.encode("utf-8")).hexdigest()[:10]
     safe = re.sub(r"[^A-Za-z0-9.-]+", "-", prefix).strip("-")[:64]
     return f"SPDXRef-{safe}-{h}"
+
+
+def uri_slug(text: str) -> str:
+    """Collapse arbitrary display names into a URI-path-safe slug."""
+    slug = re.sub(r"-{2,}", "-", re.sub(r"[^a-z0-9.-]+", "-", text.lower())).strip("-")
+    return slug or "unnamed"
 
 
 def normalize_repo(url: str) -> str:
@@ -358,8 +365,11 @@ def build_spdx(
     code, head_sha, _ = sh(["git", "rev-parse", "HEAD"], root)
     revision = head_sha if code == 0 else "unknown"
     variant_slug = f"-{variant}" if variant else ""
-    doc_name = f"{project_name.lower()}{variant_slug}-manifest-sbom"
-    namespace = f"{namespace_base.rstrip('/')}/{doc_name}-{revision[:12]}"
+    doc_name = f"{uri_slug(project_name)}{variant_slug}-manifest-sbom"
+    # SPDX 2.3 requires the namespace to be a valid URI that is unique per
+    # document instance; the revision keeps it traceable, the random suffix
+    # keeps reruns at the same commit from colliding.
+    namespace = f"{namespace_base.rstrip('/')}/{doc_name}-{revision[:12]}-{uuid.uuid4().hex[:8]}"
 
     root_id = spdx_id(project_name, f"{project_name}-{revision}")
     root_pkg = {
@@ -380,11 +390,18 @@ def build_spdx(
         description = f"{c.component_type} | {c.classification}"
         if c.support_group:
             description += f" | support-group:{c.support_group}"
+        # Only Tidepool-supported components are supplied by Tidepool; claiming
+        # Tidepool as supplier for third-party packages misstates provenance.
+        supplier = (
+            "Organization: Tidepool"
+            if c.support_group == SUPPORT_GROUP_TIDEPOOL
+            else "NOASSERTION"
+        )
         pkg = {
             "name": c.name,
             "SPDXID": cid,
             "versionInfo": c.version,
-            "supplier": "Organization: Tidepool",
+            "supplier": supplier,
             "downloadLocation": c.download_location or "NOASSERTION",
             "filesAnalyzed": False,
             "licenseDeclared": "NOASSERTION",

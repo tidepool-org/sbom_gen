@@ -72,6 +72,55 @@ class TestWrapperEntrypoint(unittest.TestCase):
         self.assertIn("--include-dexcom", p.stdout)
 
 
+class TestSpdxDocumentSemantics(unittest.TestCase):
+    NS_BASE = "https://sbom.tidepool.org/spdxdocs"
+
+    def _component(self, **kw):
+        base = dict(
+            name="ExampleDep",
+            component_type="swiftpm",
+            version="1.0.0",
+            source="Package.resolved",
+            classification="third-party-source",
+            download_location="https://github.com/example/ExampleDep.git",
+        )
+        base.update(kw)
+        return us.Component(**base)
+
+    def test_namespace_is_valid_uri_without_spaces(self):
+        with tempfile.TemporaryDirectory() as td:
+            doc = us.build_spdx(
+                pathlib.Path(td), self.NS_BASE, "Tidepool Loop 2.0 Build 8811", [self._component()]
+            )
+            ns = doc["documentNamespace"]
+            self.assertNotIn(" ", ns)
+            self.assertRegex(ns, r"^https://sbom\.tidepool\.org/spdxdocs/[A-Za-z0-9.\-/]+$")
+
+    def test_namespace_unique_per_document_instance(self):
+        with tempfile.TemporaryDirectory() as td:
+            first = us.build_spdx(pathlib.Path(td), self.NS_BASE, "proj", [self._component()])
+            second = us.build_spdx(pathlib.Path(td), self.NS_BASE, "proj", [self._component()])
+            self.assertNotEqual(first["documentNamespace"], second["documentNamespace"])
+
+    def test_third_party_component_supplier_is_noassertion(self):
+        with tempfile.TemporaryDirectory() as td:
+            doc = us.build_spdx(
+                pathlib.Path(td), self.NS_BASE, "proj",
+                [self._component(support_group=us.SUPPORT_GROUP_OSS)],
+            )
+            root_pkg, dep_pkg = doc["packages"]
+            self.assertEqual(root_pkg["supplier"], "Organization: Tidepool")
+            self.assertEqual(dep_pkg["supplier"], "NOASSERTION")
+
+    def test_tidepool_component_supplier_is_tidepool(self):
+        with tempfile.TemporaryDirectory() as td:
+            doc = us.build_spdx(
+                pathlib.Path(td), self.NS_BASE, "proj",
+                [self._component(name="TidepoolKit", support_group=us.SUPPORT_GROUP_TIDEPOOL)],
+            )
+            self.assertEqual(doc["packages"][1]["supplier"], "Organization: Tidepool")
+
+
 class TestSwiftpmScope(unittest.TestCase):
     """Production scope: SwiftPM parsing must be restrictable to the
     integrating workspace lockfile (skill.md pin-resolution rules)."""
