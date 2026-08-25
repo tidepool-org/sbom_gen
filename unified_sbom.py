@@ -27,6 +27,7 @@ from dataclasses import asdict, dataclass, replace
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import lifecycle
+import validate_bundle
 import sbom_common
 import vuln_coverage
 
@@ -627,8 +628,10 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     name = args.project_name or src.name
 
+    # Resolve up front so every later relative_to(src) sees the same spelling
+    # parse_swiftpm validates (src itself is already resolved above).
     explicit_locks = (
-        [src / p for p in args.swiftpm_lockfiles] if args.swiftpm_lockfiles else None
+        [(src / p).resolve() for p in args.swiftpm_lockfiles] if args.swiftpm_lockfiles else None
     )
     try:
         swiftpm = parse_swiftpm(
@@ -783,6 +786,14 @@ def main() -> int:
     }
     (out / "generation-metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
 
+    # Lifecycle self-check: a run only succeeds if its own bundle is
+    # internally consistent (counts sum, scope holds, SPDX semantics clean).
+    validation_errors = validate_bundle.validate_bundle(out)
+    if validation_errors:
+        for err in validation_errors:
+            print(f"error: bundle self-validation: {err}", file=sys.stderr)
+        return 4
+
     summary = [
         "Unified SBOM generation summary",
         f"- Generated: {metadata['generated_at_utc']}",
@@ -801,6 +812,7 @@ def main() -> int:
            else f"excluded ({len(dexcom_excluded)}: {', '.join(sorted(c.name for c in dexcom_excluded)) or 'none found'})"),
         f"- Inventory file: {out / 'component-inventory.json'}",
         f"- Metadata file: {out / 'generation-metadata.json'}",
+        "- Bundle self-validation: PASS",
     ]
     if args.coverage_check:
         coverage_summary = metadata["coverage"]["summary"]

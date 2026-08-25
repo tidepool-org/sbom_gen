@@ -4,6 +4,22 @@ All notable changes to this repository are documented here. The format is inspir
 
 ## [Unreleased]
 
+### Added (2026-08-25)
+
+- **Bundle self-validation in the generation lifecycle** (`validate_bundle.py`): every `unified_sbom.py` run validates its own output before reporting success (exit 4 on inconsistency) — counts sum across inventory/metadata/SPDX, SwiftPM scope integrity, Dexcom exclusions actually absent, clean unique namespace URIs, supplier/purl policy, per-group partition totals, coverage summary consistency. Also runnable standalone: `python3 validate_bundle.py --bundle-dir <dir>`.
+- **`docs/github-actions-notes.md`**: deferred CI items (scope-input plumbing, composite-action flag parity, `job.workflow_sha` live-run confirmation, release tagging, image pinning) documented for the future automation pass; the generator is trustworthy standalone.
+
+### Fixed (2026-08-25 validation round — worker-verified)
+
+Machine validation of the remediation (differential testing against the OSV schema's evaluation pseudocode, official `pyspdxtools` validation, real-advisory replay against osv.dev's evaluator, adversarial diff review with revert-tests) surfaced and fixed:
+
+- **OSV matcher spec conformance** (`vuln_coverage.py`): consumer-side event sorting (the spec sorts in the consumer; producers are only *recommended* to sort — the prior docstring claimed otherwise); full SemVer 2.0.0 prerelease precedence (truncation had flipped real results, e.g. GO-2023-1987 at `1.21.0-rc.1`); ANY-semantics for multiple `limit` events and `limit:"*"` as infinity; package scoping so one advisory's other-package ranges cannot contaminate a verdict (reproduced on GHSA-jf85-cpcp-j695 lodash/lodash-es); `affected[].versions` exact hits; malformed ranges (no/empty `introduced`) return indeterminate instead of "unaffected"; `summarize_records` counts all indeterminate-confidence records. Re-verified: ~20k differential comparisons and 28/28 real-advisory replays with zero divergences.
+- **Lockfile containment** (`unified_sbom.py`): explicit `--swiftpm-lockfile` paths are resolved and must live inside `--source` — absolute-outside paths no longer crash with a traceback, symlinked spellings work, and `../` escapes are rejected instead of silently polluting the SBOM. Wrapper scope flags are mutually exclusive.
+- **Binary SBOM namespace** (`ipa_sbom.py`): same fix as the manifest side — slugged plist-derived values, unique per-instance suffix.
+- **Composite action** (`action.yml`): same fail-fast analyzer guard as the reusable workflow.
+- **Workflow context**: `github.job_workflow_sha` does not exist in the expressions context (OIDC claim name); the documented property is `job.workflow_sha`.
+- **Tests**: committed-artifact validation now runs against a tracked fixture on every clone (no skip paths anywhere; clean-clone verified 0 skips).
+
 ### Fixed (2026-08-25 external review remediation)
 
 - **OSV multi-interval false negative** (`vuln_coverage.py`): `_version_in_osv_events` tracked a single mutable flag, so a later `introduced` event reset state and versions inside an earlier affected interval reported unaffected. Rewritten as interval accumulation over `[introduced, fixed)` / `[introduced, last_affected]` pairs. 7 new regression tests.

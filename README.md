@@ -168,6 +168,24 @@ Default output is **`./artifacts/latest`** and always includes:
 - `coverage-misses.md` (unless interactive mode is enabled and you choose not to write/update it)
 - `lifecycle-summary.json` (unless lifecycle is disabled)
 
+### Bundle self-validation
+
+Every run self-validates its own bundle before reporting success
+(`validate_bundle.py`, exit code 4 on failure): counts must sum across
+inventory/metadata/SPDX, every SwiftPM component must come from a lockfile the
+metadata declares in scope, recorded Dexcom exclusions must actually be
+absent, namespaces must be clean unique URIs, suppliers and purl types must
+stay within policy, per-group documents must partition the total, and the
+coverage summary must be internally consistent. The same checks run
+standalone against any bundle:
+
+```shell
+python3 validate_bundle.py --bundle-dir ./artifacts/latest
+```
+
+For deeper assurance, the official SPDX tooling validates the documents
+themselves: `pip install spdx-tools && pyspdxtools -i sbom.spdx.json`.
+
 ### Support-group partition
 
 Every component is assigned a `support_group` that partitions the SBOM by who carries maintenance and support:

@@ -203,6 +203,28 @@ class TestSwiftpmScope(unittest.TestCase):
             )
             self.assertEqual({c.name for c in comps}, {"workspace-dep"})
 
+    def test_main_metadata_survives_symlinked_lockfile_spelling(self):
+        # parse_swiftpm resolves paths; the metadata write must relativize
+        # the same resolved spelling or it crashes after a successful parse.
+        with tempfile.TemporaryDirectory() as td:
+            real = os.path.join(td, "real")
+            os.makedirs(os.path.join(real, "Sub"))
+            subprocess.run(["git", "init"], cwd=real, check=True, capture_output=True)
+            self._write_lockfile(os.path.join(real, "Sub", "Package.resolved"), "sym-dep")
+            link = os.path.join(td, "link")
+            os.symlink(real, link)
+            outd = os.path.join(td, "out")
+            argv = ["unified_sbom.py", "--source", real,
+                    "--swiftpm-lockfile", os.path.join(link, "Sub", "Package.resolved"),
+                    "--no-coverage-check", "--no-lifecycle-check", "--output-dir", outd]
+            with mock.patch.object(sys, "argv", argv), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                rc = us.main()
+            self.assertEqual(rc, 0)
+            with open(os.path.join(outd, "generation-metadata.json")) as f:
+                meta = json.load(f)
+            self.assertEqual(meta["swiftpm_lockfiles"], ["Sub/Package.resolved"])
+
     def test_wrapper_lockfile_and_all_lockfiles_are_mutually_exclusive(self):
         import tidepool_loop_sbom as wrapper
         with self.assertRaises(SystemExit), \
@@ -1299,6 +1321,95 @@ class TestEvidenceConsistency(unittest.TestCase):
         self.assertNotIn("base score of 7.5", xml)
         self.assertNotIn("AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N", xml)
         self.assertNotIn("v0.9.17)", xml)
+
+
+class TestBundleValidation(unittest.TestCase):
+    """The generator must self-validate its evidence bundle before success."""
+
+    def _generate(self, td):
+        with open(os.path.join(td, "Package.resolved"), "w") as f:
+            json.dump(
+                {"pins": [{"identity": "dep-a",
+                           "state": {"version": "1.0.0", "revision": "a" * 40},
+                           "location": "https://github.com/example/dep-a.git"}],
+                 "version": 2},
+                f,
+            )
+        subprocess.run(["git", "init"], cwd=td, check=True, capture_output=True)
+        outd = os.path.join(td, "out")
+        argv = ["unified_sbom.py", "--source", td, "--output-dir", outd,
+                "--no-coverage-check", "--no-lifecycle-check"]
+        with mock.patch.object(sys, "argv", argv), \
+             contextlib.redirect_stdout(io.StringIO()):
+            rc = us.main()
+        self.assertEqual(rc, 0)
+        return outd
+
+    def test_valid_bundle_has_no_errors(self):
+        import validate_bundle
+        with tempfile.TemporaryDirectory() as td:
+            outd = self._generate(td)
+            self.assertEqual(validate_bundle.validate_bundle(pathlib.Path(outd)), [])
+
+    def test_count_mismatch_is_reported(self):
+        import validate_bundle
+        with tempfile.TemporaryDirectory() as td:
+            outd = self._generate(td)
+            meta_path = os.path.join(outd, "generation-metadata.json")
+            with open(meta_path) as f:
+                meta = json.load(f)
+            meta["counts"]["total_components"] += 1
+            with open(meta_path, "w") as f:
+                json.dump(meta, f)
+            errors = validate_bundle.validate_bundle(pathlib.Path(outd))
+            self.assertTrue(any("total_components" in e for e in errors), errors)
+
+    def test_invalid_namespace_is_reported(self):
+        import validate_bundle
+        with tempfile.TemporaryDirectory() as td:
+            outd = self._generate(td)
+            sbom_path = os.path.join(outd, "sbom.spdx.json")
+            with open(sbom_path) as f:
+                doc = json.load(f)
+            doc["documentNamespace"] = "https://sbom.tidepool.org/spdxdocs/has spaces-abc"
+            with open(sbom_path, "w") as f:
+                json.dump(doc, f)
+            errors = validate_bundle.validate_bundle(pathlib.Path(outd))
+            self.assertTrue(any("documentNamespace" in e for e in errors), errors)
+
+    def test_out_of_scope_swiftpm_source_is_reported(self):
+        import validate_bundle
+        with tempfile.TemporaryDirectory() as td:
+            outd = self._generate(td)
+            inv_path = os.path.join(outd, "component-inventory.json")
+            with open(inv_path) as f:
+                inventory = json.load(f)
+            inventory[0]["source"] = "DIY/DIY.xcworkspace/other/Package.resolved"
+            with open(inv_path, "w") as f:
+                json.dump(inventory, f)
+            errors = validate_bundle.validate_bundle(pathlib.Path(outd))
+            self.assertTrue(any("swiftpm" in e.lower() and "scope" in e.lower() for e in errors), errors)
+
+    def test_main_fails_when_self_validation_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            with open(os.path.join(td, "Package.resolved"), "w") as f:
+                json.dump(
+                    {"pins": [{"identity": "dep-a",
+                               "state": {"version": "1.0.0", "revision": "a" * 40},
+                               "location": "https://github.com/example/dep-a.git"}],
+                     "version": 2},
+                    f,
+                )
+            subprocess.run(["git", "init"], cwd=td, check=True, capture_output=True)
+            outd = os.path.join(td, "out")
+            argv = ["unified_sbom.py", "--source", td, "--output-dir", outd,
+                    "--no-coverage-check", "--no-lifecycle-check"]
+            with mock.patch.object(sys, "argv", argv), \
+                 mock.patch.object(us.validate_bundle, "validate_bundle", return_value=["boom"]), \
+                 contextlib.redirect_stdout(io.StringIO()), \
+                 contextlib.redirect_stderr(io.StringIO()):
+                rc = us.main()
+            self.assertEqual(rc, 4)
 
 
 class TestCommittedArtifacts(unittest.TestCase):
