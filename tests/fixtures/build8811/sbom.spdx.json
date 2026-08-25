@@ -3,13 +3,13 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "tidepool-loop-2.0-build-8811-manifest-sbom",
-  "documentNamespace": "https://sbom.tidepool.org/spdxdocs/tidepool-loop-2.0-build-8811-manifest-sbom-dc490f4fabfe-edb701e1",
+  "documentNamespace": "https://sbom.tidepool.org/spdxdocs/tidepool-loop-2.0-build-8811-manifest-sbom-dc490f4fabfe-2a50b520",
   "creationInfo": {
     "creators": [
       "Tool: unified_sbom.py-v1.0",
       "Organization: Tidepool"
     ],
-    "created": "2026-08-25T18:51:18Z"
+    "created": "2026-08-25T23:02:59Z"
   },
   "documentComment": "Unified manifest SBOM with evidence bundle for Loop-adjacent projects.",
   "packages": [
@@ -688,7 +688,7 @@
           "referenceLocator": "pkg:github/tidepool-org/CGMBLEKit@70d42f855304f7685a940d38d18e3ba571b73f40"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (304d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (305d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/dexcom-share-client-swift",
@@ -707,7 +707,7 @@
           "referenceLocator": "pkg:github/tidepool-org/dexcom-share-client-swift@b27510d5e3b507ff4dcc630dd3d49f3d0b64bb06"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (304d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (305d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/G7SensorKit",
@@ -726,7 +726,7 @@
           "referenceLocator": "pkg:github/tidepool-org/G7SensorKit@181c684a96567fa7ccba4b4df57a8c63aae3ca15"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (304d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (305d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/LibreTransmitter",
@@ -745,7 +745,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LibreTransmitter@1c69e22fd38774fab8ddbfb780145238937cb996"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (304d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (305d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/LogglyService",
@@ -783,7 +783,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopOnboarding@917833094a4a1956e41ab149e38d86e624b306aa"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-05 (172d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-05 (173d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/LoopSupport",
@@ -802,7 +802,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopSupport@a5fb97735b96600f6a380d73026308776d116693"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-20 (157d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-20 (158d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/MinimedKit",
@@ -840,7 +840,7 @@
           "referenceLocator": "pkg:github/tidepool-org/NightscoutRemoteCGM@fabb24a321bcb1472633273e6cc1a075508d7388"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (304d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (305d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/NightscoutService",
@@ -954,7 +954,7 @@
           "referenceLocator": "pkg:github/tidepool-org/Loop@3dc800c8e85a3c544c1ffe791dca426aa651da9b"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-17 (7d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-17 (8d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Tidepool/CrashlyticsPlugin",
@@ -1049,7 +1049,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolSecurity@bb8b35203ca447f866a2be123ae95cc870ef069a"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-06 (626d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-06 (627d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Tidepool/TidepoolSupport",
@@ -1183,7 +1183,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopAlgorithm@13cb4b45258cee5be1eb2ad941b374dde53de551"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-27 (28d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-27 (29d ago, within 365d threshold)."
     },
     {
       "name": "mkringprogressview",
@@ -1202,7 +1202,7 @@
           "referenceLocator": "pkg:github/maxkonovalov/MKRingProgressView@660888aab1d2ab0ed7eb9eb53caec12af4955fa7"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-04 (1208d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-04 (1209d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "potentcodables",
@@ -1297,7 +1297,7 @@
           "referenceLocator": "pkg:github/apple/swift-collections@8c0c0a8b49e080e54e5e328cc552821ff07cd341"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-24 (1d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-25 (0d ago, within 365d threshold)."
     },
     {
       "name": "swift-numerics",
