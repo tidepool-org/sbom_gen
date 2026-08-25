@@ -19,11 +19,15 @@ on:
 
 jobs:
   sbom:
-    uses: tidepool-org/sbom_gen/.github/workflows/sbom.yml@v1
+    # No release tag exists yet: pin @main or a commit SHA.
+    uses: tidepool-org/sbom_gen/.github/workflows/sbom.yml@main
     with:
       repository: ${{ github.repository }}
       ref: ${{ github.sha }}
-      analyzer: node-web        # blip is a web app; see sbom_gen docs for adding this analyzer
+      # NOTE: blip needs a 'node-web' analyzer, which is NOT implemented yet.
+      # The workflow fails fast on any analyzer other than 'ios-swift', so this
+      # example cannot run against blip until that analyzer lands.
+      analyzer: node-web
       target_slug: blip
       display_name: "Tidepool blip"
       publish_dashboard: true

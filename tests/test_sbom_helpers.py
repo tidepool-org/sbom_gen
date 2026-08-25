@@ -223,9 +223,53 @@ class TestUnifiedSbom(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("No such file or directory", err)
 
+    @staticmethod
+    def _write_minimal_lockfile(td: str) -> None:
+        with open(os.path.join(td, "Package.resolved"), "w") as f:
+            json.dump(
+                {
+                    "pins": [
+                        {
+                            "identity": "example-dep",
+                            "state": {"version": "1.0.0", "revision": "a" * 40},
+                            "location": "https://github.com/example/example-dep.git",
+                        }
+                    ],
+                    "version": 2,
+                },
+                f,
+            )
+
+    def test_zero_discovered_components_fails_loudly(self):
+        with tempfile.TemporaryDirectory() as td:
+            subprocess.run(["git", "init"], cwd=td, check=True, capture_output=True, text=True)
+            outd = os.path.join(td, "out")
+            argv = ["unified_sbom.py", "--source", td, "--output-dir", outd,
+                    "--no-coverage-check", "--no-lifecycle-check"]
+            stderr = io.StringIO()
+            with mock.patch.object(sys, "argv", argv), \
+                 contextlib.redirect_stdout(io.StringIO()), \
+                 contextlib.redirect_stderr(stderr):
+                rc = us.main()
+            self.assertEqual(rc, 3)
+            self.assertIn("--allow-empty", stderr.getvalue())
+
+    def test_zero_discovered_components_allowed_with_flag(self):
+        with tempfile.TemporaryDirectory() as td:
+            subprocess.run(["git", "init"], cwd=td, check=True, capture_output=True, text=True)
+            outd = os.path.join(td, "out")
+            argv = ["unified_sbom.py", "--source", td, "--output-dir", outd,
+                    "--no-coverage-check", "--no-lifecycle-check", "--allow-empty"]
+            with mock.patch.object(sys, "argv", argv), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                rc = us.main()
+            self.assertEqual(rc, 0)
+            self.assertTrue(os.path.isfile(os.path.join(outd, "sbom.spdx.json")))
+
     def test_fail_on_coverage_miss_returns_nonzero(self):
         with tempfile.TemporaryDirectory() as td:
             subprocess.run(["git", "init"], cwd=td, check=True, capture_output=True, text=True)
+            self._write_minimal_lockfile(td)
 
             outd = os.path.join(td, "out")
             fake_report = {

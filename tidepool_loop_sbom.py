@@ -37,6 +37,8 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     ap.add_argument("--all-swiftpm-lockfiles", action="store_true", default=False,
                     help="Parse every Package.resolved in the checkout (full inventory; "
                          "includes DIY and plugin sub-workspace lockfiles that do not ship)")
+    ap.add_argument("--allow-empty", action="store_true", default=False,
+                    help="Permit an SBOM with zero discovered components")
     ap.add_argument("--ipa", default="", help="Optional .ipa for binary SBOM")
     ap.add_argument("--app-path", default="", help="Optional unpacked .app for binary SBOM")
     ap.add_argument("--coverage-check", dest="coverage_check", action="store_true", help="Enable GHSA + OSV coverage analysis")
@@ -97,6 +99,8 @@ def build_command(args: argparse.Namespace, unified: pathlib.Path) -> List[str]:
         cmd.append("--include-test-deps")
     if args.include_dexcom:
         cmd.append("--include-dexcom")
+    if args.allow_empty:
+        cmd.append("--allow-empty")
     if args.ipa:
         cmd.extend(["--ipa", args.ipa])
     if args.app_path:

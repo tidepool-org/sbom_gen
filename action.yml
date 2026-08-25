@@ -4,8 +4,9 @@ author: "Tidepool"
 
 # Composite action for repos that want SBOM generation as a single step inside
 # an existing job (the source must already be checked out — pass its path).
-# For a turnkey job, prefer the reusable workflow:
-#   uses: tidepool-org/sbom_gen/.github/workflows/sbom.yml@v1
+# For a turnkey job, prefer the reusable workflow (pin @main or a commit SHA
+# until a release tag exists):
+#   uses: tidepool-org/sbom_gen/.github/workflows/sbom.yml@main
 
 inputs:
   source-dir:

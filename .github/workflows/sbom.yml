@@ -4,7 +4,8 @@ name: SBOM (reusable)
 #
 #   jobs:
 #     sbom:
-#       uses: tidepool-org/sbom_gen/.github/workflows/sbom.yml@v1
+#       # Pin to a release tag once one exists; until then pin a commit SHA.
+#       uses: tidepool-org/sbom_gen/.github/workflows/sbom.yml@main
 #       with:
 #         repository: ${{ github.repository }}
 #         ref: ${{ github.sha }}
@@ -31,7 +32,7 @@ on:
         type: string
         default: ""
       analyzer:
-        description: "Analyzer id. Currently 'ios-swift'. New ecosystems (e.g. 'node-web' for blip) map to new images/entrypoints."
+        description: "Analyzer id. Only 'ios-swift' is implemented; any other value fails the job rather than silently running the wrong analyzer."
         type: string
         default: "ios-swift"
       target_slug:
@@ -56,6 +57,14 @@ on:
       include_test_deps:
         type: boolean
         default: false
+      include_dexcom:
+        description: "Include Dexcom partner components (excluded by default)."
+        type: boolean
+        default: false
+      allow_empty:
+        description: "Permit an SBOM with zero discovered components (default: fail loudly)."
+        type: boolean
+        default: false
       coverage_check:
         description: "Run GHSA + OSV vulnerability-coverage analysis."
         type: boolean
@@ -73,9 +82,9 @@ on:
         type: string
         default: "ghcr.io/tidepool-org/sbom_gen:latest"
       tools_ref:
-        description: "Ref of tidepool-org/sbom_gen to source the dashboard scripts from."
+        description: "Ref of tidepool-org/sbom_gen to source the dashboard scripts from. Default: the exact SHA of this reusable workflow, so tooling and workflow stay in lockstep."
         type: string
-        default: "main"
+        default: ""
       publish_dashboard:
         description: "Publish a normalized record to the sbom-data branch (requires dashboard_token)."
         type: boolean
@@ -109,11 +118,21 @@ jobs:
       component_count: ${{ steps.summ.outputs.component_count }}
       unresolved: ${{ steps.summ.outputs.unresolved }}
     steps:
+      - name: Validate analyzer
+        env:
+          ANALYZER: ${{ inputs.analyzer }}
+        run: |
+          if [ "$ANALYZER" != "ios-swift" ]; then
+            echo "::error::Analyzer '$ANALYZER' is not implemented. Only 'ios-swift' exists;" \
+                 "running it against a different ecosystem would produce an empty or wrong SBOM." >&2
+            exit 1
+          fi
+
       - name: Checkout SBOM tooling (dashboard scripts)
         uses: actions/checkout@v4
         with:
           repository: tidepool-org/sbom_gen
-          ref: ${{ inputs.tools_ref }}
+          ref: ${{ inputs.tools_ref || github.job_workflow_sha || 'main' }}
           path: _sbom_tools
 
       - name: Checkout target source (with submodules)
@@ -159,6 +178,8 @@ jobs:
             -e NAMESPACE_BASE=${{ inputs.namespace_base }}
             -e COVERAGE_CHECK=${{ inputs.coverage_check && '1' || '0' }}
             -e INCLUDE_TEST_DEPS=${{ inputs.include_test_deps && '1' || '0' }}
+            -e INCLUDE_DEXCOM=${{ inputs.include_dexcom && '1' || '0' }}
+            -e ALLOW_EMPTY=${{ inputs.allow_empty && '1' || '0' }}
             -e FAIL_ON_COVERAGE_MISS=${{ inputs.fail_on_coverage_miss && '1' || '0' }}
           )
           [ -n "${{ inputs.project_name }}" ] && args+=(-e PROJECT_NAME="${{ inputs.project_name }}")

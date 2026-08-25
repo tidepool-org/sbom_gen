@@ -532,6 +532,13 @@ def main() -> int:
         default=False,
         help="Include Dexcom partner components (excluded by default; no Apex partner launches with Dexcom)",
     )
+    ap.add_argument(
+        "--allow-empty",
+        action="store_true",
+        default=False,
+        help="Permit an SBOM with zero discovered components (default: fail, since an empty "
+             "result usually means the analyzer does not match the target ecosystem)",
+    )
     ap.add_argument("--ipa", default="", help="Optional .ipa path for binary SBOM")
     ap.add_argument("--app-path", default="", help="Optional unpacked .app path for binary SBOM")
     ap.add_argument("--coverage-check", dest="coverage_check", action="store_true", help="Enable GHSA + OSV coverage analysis")
@@ -603,6 +610,15 @@ def main() -> int:
     all_components = sorted(swiftpm + carthage + submodules + release_targets, key=lambda c: (c.component_type, c.name.lower(), c.version))
     all_components, dexcom_excluded = filter_dexcom(all_components, include_dexcom=args.include_dexcom)
     all_components = [replace(c, support_group=assign_support_group(c)) for c in all_components]
+
+    if not all_components and not args.allow_empty:
+        print(
+            "error: no components discovered. This usually means the analyzer does not match "
+            "the target ecosystem (this generator understands SwiftPM/Carthage/xcworkspace "
+            "checkouts). Pass --allow-empty to emit a root-only SBOM anyway.",
+            file=sys.stderr,
+        )
+        return 3
 
     lifecycle_summary: Dict[str, int] = {}
     if args.lifecycle_check:

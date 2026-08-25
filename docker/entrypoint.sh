@@ -15,6 +15,9 @@ APP_PATH="${APP_PATH:-}"
 NAMESPACE_BASE="${NAMESPACE_BASE:-https://sbom.tidepool.org/spdxdocs}"
 SCHEME_PATH="${SCHEME_PATH:-}"
 INCLUDE_TEST_DEPS="${INCLUDE_TEST_DEPS:-0}"
+INCLUDE_DEXCOM="${INCLUDE_DEXCOM:-0}"
+ALLOW_EMPTY="${ALLOW_EMPTY:-0}"
+SWIFTPM_ALL_LOCKFILES="${SWIFTPM_ALL_LOCKFILES:-0}"
 COVERAGE_CHECK="${COVERAGE_CHECK:-1}"
 INTERACTIVE_MISS_REVIEW="${INTERACTIVE_MISS_REVIEW:-0}"
 FAIL_ON_COVERAGE_MISS="${FAIL_ON_COVERAGE_MISS:-0}"
@@ -38,9 +41,12 @@ else
     exit 2
   fi
   TARGET_DIR="$WORK_DIR/repo"
-  git clone "$REPO_URL" "$TARGET_DIR"
+  git clone --recurse-submodules "$REPO_URL" "$TARGET_DIR"
   if [ -n "$REPO_REF" ]; then
     git -C "$TARGET_DIR" checkout "$REPO_REF"
+    # A ref checkout can move submodule pins; re-sync so lockfiles and
+    # submodule trees match the analyzed revision.
+    git -C "$TARGET_DIR" submodule update --init --recursive
   fi
 fi
 
@@ -58,6 +64,15 @@ if [ -n "$SCHEME_PATH" ]; then
 fi
 if [ "$INCLUDE_TEST_DEPS" = "1" ]; then
   set -- "$@" --include-test-deps
+fi
+if [ "$INCLUDE_DEXCOM" = "1" ]; then
+  set -- "$@" --include-dexcom
+fi
+if [ "$ALLOW_EMPTY" = "1" ]; then
+  set -- "$@" --allow-empty
+fi
+if [ "$SWIFTPM_ALL_LOCKFILES" = "1" ]; then
+  set -- "$@" --all-swiftpm-lockfiles
 fi
 if [ "$COVERAGE_CHECK" = "1" ]; then
   set -- "$@" --coverage-check

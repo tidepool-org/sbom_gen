@@ -126,7 +126,9 @@ which has a `loop` preset), or wire another repo up in ~10 lines
 ```yaml
 jobs:
   sbom:
-    uses: tidepool-org/sbom_gen/.github/workflows/sbom.yml@v1
+    # No release tag exists yet: pin @main for convenience or a commit SHA
+    # for reproducibility. A v1 tag will be cut once the workflow stabilizes.
+    uses: tidepool-org/sbom_gen/.github/workflows/sbom.yml@main
     with:
       repository: ${{ github.repository }}
       ref: ${{ github.sha }}
