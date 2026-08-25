@@ -947,6 +947,54 @@ class TestIpaSbom(unittest.TestCase):
             self.assertEqual(len(doc.get("packages", [])), 1)
 
 
+class TestEvidenceConsistency(unittest.TestCase):
+    """The tracked KVA must agree with the captured advisory ground truth.
+
+    The advisory JSON under advisories/ is fetched from NVD/OSV and committed
+    as evidence; the KVA docx cites those numbers. This guards against the
+    document drifting from (or contradicting) its cited sources.
+    """
+
+    ADVISORY_DIR = os.path.join(ROOT, "advisories", "CVE-2023-39138")
+    KVA_PATH = os.path.join(
+        ROOT, "KVA-1001 - WIP- Known Vulnerability and SBOM assessment for Loop 2.0.filled.docx"
+    )
+
+    def _docx_xml(self) -> str:
+        with zipfile.ZipFile(self.KVA_PATH) as zf:
+            return zf.read("word/document.xml").decode("utf-8")
+
+    def test_captured_nvd_advisory_present_and_scored(self):
+        path = os.path.join(self.ADVISORY_DIR, "nvd.json")
+        self.assertTrue(os.path.isfile(path), f"missing captured NVD advisory at {path}")
+        with open(path) as f:
+            data = json.load(f)
+        cve = data["vulnerabilities"][0]["cve"]
+        self.assertEqual(cve["id"], "CVE-2023-39138")
+        metric = cve["metrics"]["cvssMetricV31"][0]["cvssData"]
+        self.assertEqual(metric["baseScore"], 7.8)
+        self.assertEqual(metric["vectorString"], "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H")
+
+    def test_captured_osv_advisory_fixed_version(self):
+        path = os.path.join(self.ADVISORY_DIR, "osv-GHSA-c2cc-3569-6jh2.json")
+        self.assertTrue(os.path.isfile(path), f"missing captured OSV advisory at {path}")
+        with open(path) as f:
+            data = json.load(f)
+        self.assertIn("CVE-2023-39138", data.get("aliases", []))
+        events = data["affected"][0]["ranges"][0]["events"]
+        self.assertIn({"fixed": "0.9.18"}, events)
+
+    def test_kva_docx_matches_captured_advisory(self):
+        xml = self._docx_xml()
+        self.assertIn("base score 7.8", xml)
+        self.assertIn("AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H", xml)
+        self.assertIn("(v0.9.18)", xml)
+        self.assertNotIn("base score 7.5", xml)
+        self.assertNotIn("base score of 7.5", xml)
+        self.assertNotIn("AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N", xml)
+        self.assertNotIn("v0.9.17)", xml)
+
+
 class TestCommittedArtifacts(unittest.TestCase):
     """If checked-in SBOM samples exist, ensure they still pass minimal validation."""
 
