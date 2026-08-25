@@ -1149,34 +1149,42 @@ class TestEvidenceConsistency(unittest.TestCase):
 
 
 class TestCommittedArtifacts(unittest.TestCase):
-    """Validate the local (git-ignored) build-8811 evidence bundles when present.
+    """Validate generated evidence: a tracked fixture ALWAYS runs (no skip
+    path), and any local (git-ignored) bundles are validated additionally
+    when present."""
 
-    These exist on machines that have generated or downloaded the evidence;
-    clones without them skip. Paths track the current bundle layout — if the
-    layout moves again, update here so these do not silently skip forever.
-    """
-
-    MANIFEST_PATHS = (
+    FIXTURE_PATH = os.path.join(ROOT, "tests", "fixtures", "build8811", "sbom.spdx.json")
+    LOCAL_PATHS = (
         os.path.join(ROOT, "loop_output_build8811", "sbom.spdx.json"),
         os.path.join(ROOT, "8811", "tidepool-loop-manifest-sbom.spdx.json"),
+        os.path.join(ROOT, "8811", "tidepool-loop-binary-sbom.spdx.json"),
     )
-    BINARY_PATH = os.path.join(ROOT, "8811", "tidepool-loop-binary-sbom.spdx.json")
 
-    def test_manifest_sboms_if_present(self):
-        found = [p for p in self.MANIFEST_PATHS if os.path.isfile(p)]
-        if not found:
-            self.skipTest(f"no local evidence bundle at any of {self.MANIFEST_PATHS}")
-        for path in found:
-            with open(path) as f:
-                doc = json.load(f)
-            sbom_common.validate_spdx_23_document(doc, min_packages=2)
-
-    def test_binary_sbom_if_present(self):
-        if not os.path.isfile(self.BINARY_PATH):
-            self.skipTest(f"no local evidence bundle at {self.BINARY_PATH}")
-        with open(self.BINARY_PATH) as f:
+    def _validate(self, path):
+        with open(path) as f:
             doc = json.load(f)
         sbom_common.validate_spdx_23_document(doc, min_packages=2)
+        return doc
+
+    def test_tracked_manifest_fixture_validates(self):
+        # The fixture is committed; this test must never skip.
+        self.assertTrue(
+            os.path.isfile(self.FIXTURE_PATH),
+            f"tracked fixture missing: {self.FIXTURE_PATH}",
+        )
+        doc = self._validate(self.FIXTURE_PATH)
+        ns = doc["documentNamespace"]
+        self.assertNotIn(" ", ns)
+        suppliers = {p.get("supplier") for p in doc["packages"][1:]}
+        self.assertLessEqual(suppliers, {"Organization: Tidepool", "NOASSERTION"})
+
+    def test_local_evidence_bundles_validate_when_present(self):
+        # Local bundles are git-ignored; validate whichever exist. Never
+        # skips: with none present it degrades to the tracked fixture.
+        found = [p for p in self.LOCAL_PATHS if os.path.isfile(p)]
+        for path in found or [self.FIXTURE_PATH]:
+            with self.subTest(path=path):
+                self._validate(path)
 
 
 if __name__ == "__main__":

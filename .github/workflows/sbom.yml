@@ -132,7 +132,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: tidepool-org/sbom_gen
-          ref: ${{ inputs.tools_ref || github.job_workflow_sha || 'main' }}
+          # job.workflow_sha: for jobs defined in a reusable workflow this is
+          # the commit SHA of the reusable workflow file, keeping the tooling
+          # checkout in lockstep with the workflow revision the caller pinned.
+          ref: ${{ inputs.tools_ref || job.workflow_sha || 'main' }}
           path: _sbom_tools
 
       - name: Checkout target source (with submodules)
