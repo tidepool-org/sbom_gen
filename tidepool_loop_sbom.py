@@ -30,13 +30,14 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     ap.add_argument("--include-test-deps", action="store_true", default=False, help="Include test-only deps")
     ap.add_argument("--include-dexcom", action="store_true", default=False,
                     help="Include Dexcom partner components (excluded by default)")
-    ap.add_argument("--swiftpm-lockfile", dest="swiftpm_lockfiles", action="append", default=None,
-                    metavar="RELPATH",
-                    help="Restrict SwiftPM parsing to this Package.resolved (repeatable). "
-                         f"Default: {LOOP_WORKSPACE_LOCKFILE} when present in the checkout.")
-    ap.add_argument("--all-swiftpm-lockfiles", action="store_true", default=False,
-                    help="Parse every Package.resolved in the checkout (full inventory; "
-                         "includes DIY and plugin sub-workspace lockfiles that do not ship)")
+    scope_group = ap.add_mutually_exclusive_group()
+    scope_group.add_argument("--swiftpm-lockfile", dest="swiftpm_lockfiles", action="append", default=None,
+                             metavar="RELPATH",
+                             help="Restrict SwiftPM parsing to this Package.resolved (repeatable). "
+                                  f"Default: {LOOP_WORKSPACE_LOCKFILE} when present in the checkout.")
+    scope_group.add_argument("--all-swiftpm-lockfiles", action="store_true", default=False,
+                             help="Parse every Package.resolved in the checkout (full inventory; "
+                                  "includes DIY and plugin sub-workspace lockfiles that do not ship)")
     ap.add_argument("--allow-empty", action="store_true", default=False,
                     help="Permit an SBOM with zero discovered components")
     ap.add_argument("--ipa", default="", help="Optional .ipa for binary SBOM")
@@ -137,7 +138,8 @@ def main() -> int:
         print(
             "SwiftPM scope restricted to authoritative lockfile(s): "
             + ", ".join(restricted)
-            + "  (pass --all-swiftpm-lockfiles for the full-checkout inventory)"
+            + "  (pass --all-swiftpm-lockfiles for the full-checkout inventory)",
+            flush=True,
         )
     return subprocess.run(cmd, check=False).returncode
 

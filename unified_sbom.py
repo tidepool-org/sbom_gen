@@ -249,11 +249,28 @@ def parse_swiftpm(
     FileNotFoundError rather than silently widening or shrinking scope.
     """
     if lockfiles is not None:
-        locks = [pathlib.Path(p) for p in lockfiles]
-        missing = [str(p) for p in locks if not p.is_file()]
+        missing = [str(p) for p in lockfiles if not pathlib.Path(p).is_file()]
         if missing:
             raise FileNotFoundError(
                 "explicit SwiftPM lockfile(s) not found: " + ", ".join(missing)
+            )
+        # Resolve both sides before the containment check: symlinked spellings
+        # (macOS /tmp -> /private/tmp) must not crash, and lexical '..' paths
+        # must not smuggle out-of-tree lockfiles into the SBOM.
+        root = root.resolve()
+        locks, outside = [], []
+        for p in lockfiles:
+            rp = pathlib.Path(p).resolve()
+            try:
+                rp.relative_to(root)
+            except ValueError:
+                outside.append(str(p))
+                continue
+            locks.append(rp)
+        if outside:
+            raise ValueError(
+                f"explicit SwiftPM lockfile(s) outside the source root {root}: "
+                + ", ".join(outside)
             )
     else:
         locks = discover_files(root, "Package.resolved")
@@ -617,7 +634,7 @@ def main() -> int:
         swiftpm = parse_swiftpm(
             src, include_test_deps=args.include_test_deps, lockfiles=explicit_locks
         )
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     carthage = parse_carthage(src)

@@ -166,6 +166,51 @@ class TestSwiftpmScope(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 us.parse_swiftpm(pathlib.Path(td), include_test_deps=False, lockfiles=[missing])
 
+    def test_parse_swiftpm_lockfile_outside_root_rejected_cleanly(self):
+        # SBOM provenance requires lockfiles from within the analyzed tree; an
+        # outside path must produce a clear error, not a relative_to traceback.
+        with tempfile.TemporaryDirectory() as td, tempfile.TemporaryDirectory() as elsewhere:
+            outside = os.path.join(elsewhere, "Package.resolved")
+            self._write_lockfile(outside, "outside-dep")
+            with self.assertRaises(ValueError) as ctx:
+                us.parse_swiftpm(
+                    pathlib.Path(td), include_test_deps=False,
+                    lockfiles=[pathlib.Path(outside)],
+                )
+            self.assertIn("outside the source root", str(ctx.exception))
+
+    def test_parse_swiftpm_dotdot_escape_rejected(self):
+        # relative_to is lexical; a '..' spelling must not smuggle an
+        # out-of-tree lockfile into the SBOM.
+        with tempfile.TemporaryDirectory() as parent:
+            root = os.path.join(parent, "repo")
+            os.makedirs(root)
+            outside = os.path.join(parent, "outside", "Package.resolved")
+            self._write_lockfile(outside, "outside-dep")
+            escape = pathlib.Path(root) / ".." / "outside" / "Package.resolved"
+            with self.assertRaises(ValueError) as ctx:
+                us.parse_swiftpm(pathlib.Path(root), include_test_deps=False, lockfiles=[escape])
+            self.assertIn("outside the source root", str(ctx.exception))
+
+    def test_parse_swiftpm_unresolved_absolute_inside_root_works(self):
+        # macOS tempdirs are symlinked (/var -> /private/var); an absolute
+        # inside-root path spelled through the symlink must still parse.
+        with tempfile.TemporaryDirectory() as td:
+            ws = os.path.join(td, self.WS_REL)
+            self._write_lockfile(ws, "workspace-dep")
+            comps = us.parse_swiftpm(
+                pathlib.Path(td), include_test_deps=False, lockfiles=[pathlib.Path(ws)]
+            )
+            self.assertEqual({c.name for c in comps}, {"workspace-dep"})
+
+    def test_wrapper_lockfile_and_all_lockfiles_are_mutually_exclusive(self):
+        import tidepool_loop_sbom as wrapper
+        with self.assertRaises(SystemExit), \
+             contextlib.redirect_stderr(io.StringIO()):
+            wrapper.parse_args(
+                ["--swiftpm-lockfile", "X/Package.resolved", "--all-swiftpm-lockfiles"]
+            )
+
     def test_wrapper_defaults_to_workspace_lockfile_when_present(self):
         import tidepool_loop_sbom as wrapper
         with tempfile.TemporaryDirectory() as td:
