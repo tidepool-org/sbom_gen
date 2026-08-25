@@ -72,6 +72,76 @@ class TestWrapperEntrypoint(unittest.TestCase):
         self.assertIn("--include-dexcom", p.stdout)
 
 
+class TestSwiftpmScope(unittest.TestCase):
+    """Production scope: SwiftPM parsing must be restrictable to the
+    integrating workspace lockfile (skill.md pin-resolution rules)."""
+
+    WS_REL = "Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+    SUB_REL = "Common/LoopKit/Package.resolved"
+
+    def _write_lockfile(self, path, identity, version="1.0.0"):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        data = {
+            "pins": [
+                {
+                    "identity": identity,
+                    "state": {"version": version, "revision": "a" * 40},
+                    "location": f"https://github.com/example/{identity}.git",
+                }
+            ],
+            "version": 2,
+        }
+        with open(path, "w") as f:
+            json.dump(data, f)
+
+    def test_parse_swiftpm_explicit_lockfiles_restrict_scope(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws = os.path.join(td, self.WS_REL)
+            self._write_lockfile(ws, "workspace-dep")
+            self._write_lockfile(os.path.join(td, self.SUB_REL), "subworkspace-dep")
+            comps = us.parse_swiftpm(
+                pathlib.Path(td), include_test_deps=False, lockfiles=[pathlib.Path(ws)]
+            )
+            self.assertEqual({c.name for c in comps}, {"workspace-dep"})
+
+    def test_parse_swiftpm_default_discovers_all_lockfiles(self):
+        with tempfile.TemporaryDirectory() as td:
+            self._write_lockfile(os.path.join(td, self.WS_REL), "workspace-dep")
+            self._write_lockfile(os.path.join(td, self.SUB_REL), "subworkspace-dep")
+            comps = us.parse_swiftpm(pathlib.Path(td), include_test_deps=False)
+            self.assertEqual({c.name for c in comps}, {"workspace-dep", "subworkspace-dep"})
+
+    def test_parse_swiftpm_missing_explicit_lockfile_raises(self):
+        with tempfile.TemporaryDirectory() as td:
+            missing = pathlib.Path(td) / "nope" / "Package.resolved"
+            with self.assertRaises(FileNotFoundError):
+                us.parse_swiftpm(pathlib.Path(td), include_test_deps=False, lockfiles=[missing])
+
+    def test_wrapper_defaults_to_workspace_lockfile_when_present(self):
+        import tidepool_loop_sbom as wrapper
+        with tempfile.TemporaryDirectory() as td:
+            self._write_lockfile(os.path.join(td, self.WS_REL), "workspace-dep")
+            args = wrapper.parse_args(["--sourcedir", td])
+            cmd = wrapper.build_command(args, pathlib.Path(ROOT) / "unified_sbom.py")
+            self.assertIn("--swiftpm-lockfile", cmd)
+            self.assertIn(self.WS_REL, cmd)
+
+    def test_wrapper_all_swiftpm_lockfiles_opts_out(self):
+        import tidepool_loop_sbom as wrapper
+        with tempfile.TemporaryDirectory() as td:
+            self._write_lockfile(os.path.join(td, self.WS_REL), "workspace-dep")
+            args = wrapper.parse_args(["--sourcedir", td, "--all-swiftpm-lockfiles"])
+            cmd = wrapper.build_command(args, pathlib.Path(ROOT) / "unified_sbom.py")
+            self.assertNotIn("--swiftpm-lockfile", cmd)
+
+    def test_wrapper_non_loop_source_has_no_restriction(self):
+        import tidepool_loop_sbom as wrapper
+        with tempfile.TemporaryDirectory() as td:
+            args = wrapper.parse_args(["--sourcedir", td])
+            cmd = wrapper.build_command(args, pathlib.Path(ROOT) / "unified_sbom.py")
+            self.assertNotIn("--swiftpm-lockfile", cmd)
+
+
 class TestDashboardNormalize(unittest.TestCase):
     def test_summarize_components_counts_support_groups(self):
         sys.path.insert(0, os.path.join(ROOT, "dashboard"))

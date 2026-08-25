@@ -2,7 +2,11 @@
 """Compatibility wrapper for canonical unified SBOM generator.
 
 Primary implementation lives in `unified_sbom.py`.
-This wrapper preserves the familiar entrypoint and adds `--sourcedir` alias.
+This wrapper preserves the familiar entrypoint, adds the `--sourcedir` alias,
+and applies the Loop production default: when the integrating workspace's
+Package.resolved is present, SwiftPM parsing is restricted to it (skill.md
+pin-resolution rules — sub-workspace lockfiles are developer-convenience
+artifacts, not what ships).
 """
 from __future__ import annotations
 
@@ -10,9 +14,13 @@ import argparse
 import pathlib
 import subprocess
 import sys
+from typing import List, Optional, Sequence
+
+# The only authoritative SwiftPM resolution for the shipping Tidepool Loop app.
+LOOP_WORKSPACE_LOCKFILE = "Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved"
 
 
-def main() -> int:
+def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Wrapper around unified_sbom.py")
     ap.add_argument("--sourcedir", "--source", dest="source", default=".", help="Source checkout root")
     ap.add_argument("--output-dir", default="./artifacts/latest", help="Output evidence directory")
@@ -22,6 +30,13 @@ def main() -> int:
     ap.add_argument("--include-test-deps", action="store_true", default=False, help="Include test-only deps")
     ap.add_argument("--include-dexcom", action="store_true", default=False,
                     help="Include Dexcom partner components (excluded by default)")
+    ap.add_argument("--swiftpm-lockfile", dest="swiftpm_lockfiles", action="append", default=None,
+                    metavar="RELPATH",
+                    help="Restrict SwiftPM parsing to this Package.resolved (repeatable). "
+                         f"Default: {LOOP_WORKSPACE_LOCKFILE} when present in the checkout.")
+    ap.add_argument("--all-swiftpm-lockfiles", action="store_true", default=False,
+                    help="Parse every Package.resolved in the checkout (full inventory; "
+                         "includes DIY and plugin sub-workspace lockfiles that do not ship)")
     ap.add_argument("--ipa", default="", help="Optional .ipa for binary SBOM")
     ap.add_argument("--app-path", default="", help="Optional unpacked .app for binary SBOM")
     ap.add_argument("--coverage-check", dest="coverage_check", action="store_true", help="Enable GHSA + OSV coverage analysis")
@@ -46,14 +61,22 @@ def main() -> int:
     ap.set_defaults(lifecycle_check=True)
     ap.add_argument("--lifecycle-staleness-days", type=int, default=None,
                     help="Heuristic: classify repos pushed >N days ago as 'no longer maintained'")
-    args = ap.parse_args()
+    return ap.parse_args(argv)
 
-    here = pathlib.Path(__file__).resolve().parent
-    unified = here / "unified_sbom.py"
-    if not unified.exists():
-        print(f"error: canonical script not found: {unified}", file=sys.stderr)
-        return 2
 
+def resolve_swiftpm_lockfiles(args: argparse.Namespace) -> List[str]:
+    """Decide which SwiftPM lockfiles to restrict to, per skill.md scope rules."""
+    if args.all_swiftpm_lockfiles:
+        return []
+    if args.swiftpm_lockfiles:
+        return list(args.swiftpm_lockfiles)
+    source = pathlib.Path(args.source).expanduser()
+    if (source / LOOP_WORKSPACE_LOCKFILE).is_file():
+        return [LOOP_WORKSPACE_LOCKFILE]
+    return []
+
+
+def build_command(args: argparse.Namespace, unified: pathlib.Path) -> List[str]:
     cmd = [
         "python3",
         str(unified),
@@ -64,6 +87,8 @@ def main() -> int:
         "--namespace-base",
         args.namespace_base,
     ]
+    for lock in resolve_swiftpm_lockfiles(args):
+        cmd.extend(["--swiftpm-lockfile", lock])
     if args.project_name:
         cmd.extend(["--project-name", args.project_name])
     if args.scheme_path:
@@ -90,6 +115,26 @@ def main() -> int:
         cmd.append("--no-lifecycle-check")
     if args.lifecycle_staleness_days is not None:
         cmd.extend(["--lifecycle-staleness-days", str(args.lifecycle_staleness_days)])
+    return cmd
+
+
+def main() -> int:
+    args = parse_args()
+
+    here = pathlib.Path(__file__).resolve().parent
+    unified = here / "unified_sbom.py"
+    if not unified.exists():
+        print(f"error: canonical script not found: {unified}", file=sys.stderr)
+        return 2
+
+    cmd = build_command(args, unified)
+    restricted = resolve_swiftpm_lockfiles(args)
+    if restricted:
+        print(
+            "SwiftPM scope restricted to authoritative lockfile(s): "
+            + ", ".join(restricted)
+            + "  (pass --all-swiftpm-lockfiles for the full-checkout inventory)"
+        )
     return subprocess.run(cmd, check=False).returncode
 
 

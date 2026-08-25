@@ -210,9 +210,30 @@ def parse_submodules(root: pathlib.Path) -> List[Component]:
     return sorted(comps, key=lambda c: (c.name, c.version))
 
 
-def parse_swiftpm(root: pathlib.Path, include_test_deps: bool) -> List[Component]:
+def parse_swiftpm(
+    root: pathlib.Path,
+    include_test_deps: bool,
+    lockfiles: Optional[Sequence[pathlib.Path]] = None,
+) -> List[Component]:
+    """Parse SwiftPM lockfiles into components.
+
+    By default every Package.resolved under *root* is parsed (full-checkout
+    inventory). Pass *lockfiles* to restrict parsing to the authoritative
+    resolution set — e.g. only the integrating workspace's lockfile for a
+    production audit. Explicit lockfiles that do not exist raise
+    FileNotFoundError rather than silently widening or shrinking scope.
+    """
+    if lockfiles is not None:
+        locks = [pathlib.Path(p) for p in lockfiles]
+        missing = [str(p) for p in locks if not p.is_file()]
+        if missing:
+            raise FileNotFoundError(
+                "explicit SwiftPM lockfile(s) not found: " + ", ".join(missing)
+            )
+    else:
+        locks = discover_files(root, "Package.resolved")
     comps: Dict[Tuple[str, str, str], Component] = {}
-    for lock in discover_files(root, "Package.resolved"):
+    for lock in locks:
         try:
             data = json.loads(lock.read_text())
         except Exception:
@@ -480,6 +501,15 @@ def main() -> int:
     ap.add_argument("--scheme-path", default="", help="Optional xcscheme path (relative to --source)")
     ap.add_argument("--include-test-deps", action="store_true", default=False, help="Include test-only SwiftPM deps")
     ap.add_argument(
+        "--swiftpm-lockfile",
+        dest="swiftpm_lockfiles",
+        action="append",
+        default=None,
+        metavar="RELPATH",
+        help="Restrict SwiftPM parsing to this Package.resolved (relative to --source; repeatable). "
+             "Default: recursively discover every lockfile in the checkout.",
+    )
+    ap.add_argument(
         "--include-dexcom",
         action="store_true",
         default=False,
@@ -538,7 +568,16 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     name = args.project_name or src.name
 
-    swiftpm = parse_swiftpm(src, include_test_deps=args.include_test_deps)
+    explicit_locks = (
+        [src / p for p in args.swiftpm_lockfiles] if args.swiftpm_lockfiles else None
+    )
+    try:
+        swiftpm = parse_swiftpm(
+            src, include_test_deps=args.include_test_deps, lockfiles=explicit_locks
+        )
+    except FileNotFoundError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     carthage = parse_carthage(src)
     submodules = parse_submodules(src)
     scheme = find_release_scheme(src, args.scheme_path)
@@ -625,7 +664,13 @@ def main() -> int:
         "generator": f"unified_sbom.py-v{VERSION}",
         "source_root": str(src),
         "repo_revision": head_sha if code_sha == 0 else "unknown",
-        "swiftpm_lockfiles": [str(p.relative_to(src)) for p in discover_files(src, "Package.resolved")],
+        "swiftpm_scope": "explicit" if explicit_locks else "recursive",
+        "swiftpm_lockfiles": (
+            [str(p.relative_to(src)) for p in explicit_locks]
+            if explicit_locks
+            else [str(p.relative_to(src)) for p in discover_files(src, "Package.resolved")]
+        ),
+        "swiftpm_lockfiles_discovered": [str(p.relative_to(src)) for p in discover_files(src, "Package.resolved")],
         "carthage_lockfiles": [str(p.relative_to(src)) for p in discover_files(src, "Cartfile.resolved")],
         "release_scheme": str(scheme.relative_to(src)) if scheme else None,
         "binary_sbom_path": binary_path,
