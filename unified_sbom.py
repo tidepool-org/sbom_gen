@@ -647,10 +647,19 @@ def main() -> int:
     all_components = [replace(c, support_group=assign_support_group(c)) for c in all_components]
 
     if not all_components and not args.allow_empty:
+        if dexcom_excluded:
+            reason = (
+                f"every discovered component ({len(dexcom_excluded)}) was removed by the "
+                "default Dexcom exclusion; pass --include-dexcom to keep them"
+            )
+        else:
+            reason = (
+                "this usually means the analyzer does not match the target ecosystem "
+                "(this generator understands SwiftPM/Carthage/xcworkspace checkouts)"
+            )
         print(
-            "error: no components discovered. This usually means the analyzer does not match "
-            "the target ecosystem (this generator understands SwiftPM/Carthage/xcworkspace "
-            "checkouts). Pass --allow-empty to emit a root-only SBOM anyway.",
+            f"error: no components in the SBOM — {reason}. "
+            "Pass --allow-empty to emit a root-only SBOM anyway.",
             file=sys.stderr,
         )
         return 3

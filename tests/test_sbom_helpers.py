@@ -781,6 +781,94 @@ class TestVulnCoverage(unittest.TestCase):
         self.assertIs(vc._version_in_osv_events("1.5.0", events), True)
         self.assertIs(vc._version_in_osv_events("2.5.0", events), False)
 
+    def test_osv_events_consumer_sorts_unsorted_input(self):
+        # The OSV spec's evaluation pseudocode sorts events in the CONSUMER;
+        # producers are only recommended to sort.
+        self.assertIs(
+            vc._version_in_osv_events("2.0.0", [{"fixed": "1.5.0"}, {"introduced": "0"}]),
+            False,
+        )
+        events = [
+            {"introduced": "0"},
+            {"introduced": "2.0.0"},
+            {"fixed": "1.0.0"},
+            {"fixed": "3.0.0"},
+        ]
+        self.assertIs(vc._version_in_osv_events("2.5.0", events), True)
+        self.assertIs(vc._version_in_osv_events("1.5.0", events), False)
+
+    def test_osv_events_prerelease_precedence(self):
+        # SemVer 2.0.0: 1.0.0-beta < 1.0.0; truncating the tag flips results.
+        interval = [{"introduced": "1.0.0"}, {"fixed": "2.0.0"}]
+        self.assertIs(vc._version_in_osv_events("1.0.0-beta", interval), False)
+        self.assertIs(vc._version_in_osv_events("2.0.0-rc.1", interval), True)
+        # Real-world case (GO-2023-1987): 1.21.0-rc.1 inside [1.21.0-0, 1.21.0-rc.4)
+        go_events = [
+            {"introduced": "0"}, {"fixed": "1.19.12"},
+            {"introduced": "1.20.0-0"}, {"fixed": "1.20.7"},
+            {"introduced": "1.21.0-0"}, {"fixed": "1.21.0-rc.4"},
+        ]
+        self.assertIs(vc._version_in_osv_events("1.21.0-rc.1", go_events), True)
+        self.assertIs(vc._version_in_osv_events("1.21.0", go_events), False)
+
+    def test_osv_events_multiple_limits_use_any_semantics(self):
+        # Spec: included if version is before ANY limit event.
+        events = [{"introduced": "1.7.1"}, {"limit": "2.7.1"}, {"limit": "9.9.9"}]
+        self.assertIs(vc._version_in_osv_events("2.7.2", events), True)
+
+    def test_osv_events_limit_star_means_infinity(self):
+        events = [{"introduced": "1.0.0"}, {"limit": "*"}]
+        self.assertIs(vc._version_in_osv_events("2.0.0", events), True)
+
+    def test_osv_events_empty_introduced_is_indeterminate(self):
+        # Only the literal "0" means from-the-beginning; empty/missing values
+        # are malformed data, not a match-everything range.
+        self.assertIsNone(
+            vc._version_in_osv_events("0.5.0", [{"introduced": ""}, {"fixed": "1.0.0"}])
+        )
+
+    def test_osv_match_scopes_to_queried_package(self):
+        # GHSA-jf85-cpcp-j695 shape: one advisory, two packages with different
+        # fix versions. lodash@4.17.13 is fixed; lodash-es is not until .14.
+        payload = {
+            "affected": [
+                {"package": {"name": "lodash", "ecosystem": "npm"},
+                 "ranges": [{"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "4.17.12"}]}]},
+                {"package": {"name": "lodash-es", "ecosystem": "npm"},
+                 "ranges": [{"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "4.17.14"}]}]},
+            ]
+        }
+        self.assertIs(vc._match_osv_vuln_against_version(payload, "4.17.13", package_key="lodash"), False)
+        self.assertIs(vc._match_osv_vuln_against_version(payload, "4.17.13", package_key="lodash-es"), True)
+        # No affected entry for the queried package: indeterminate, not clean.
+        self.assertIsNone(vc._match_osv_vuln_against_version(payload, "4.17.13", package_key="other-pkg"))
+
+    def test_osv_match_versions_list_extends_ranges(self):
+        payload = {
+            "affected": [
+                {"package": {"name": "p"},
+                 "versions": ["2.5.0"],
+                 "ranges": [{"type": "SEMVER", "events": [{"introduced": "1.0.0"}, {"fixed": "2.0.0"}]}]},
+            ]
+        }
+        self.assertIs(vc._match_osv_vuln_against_version(payload, "2.5.0", package_key="p"), True)
+
+    def test_osv_events_missing_introduced_is_indeterminate(self):
+        # The schema requires an introduced event; without one, "unaffected"
+        # is the dangerous guess for a security matcher.
+        self.assertIsNone(vc._version_in_osv_events("1.0.0", [{"last_affected": "2.0.0"}]))
+        self.assertIsNone(vc._version_in_osv_events("1.0.0", [{"fixed": "2.0.0"}]))
+
+    def test_summarize_records_counts_indeterminate_confidence(self):
+        records = [
+            {"status": "unresolved_indeterminate_advisory_match", "match_confidence": "indeterminate", "coverage_state": "x"},
+            {"status": "unresolved_commit_pinned", "match_confidence": "indeterminate", "coverage_state": "x"},
+            {"status": "unresolved_lookup_error", "match_confidence": "indeterminate", "coverage_state": "x"},
+            {"status": "resolved_no_advisories", "match_confidence": "medium", "coverage_state": "x"},
+        ]
+        summary = vc.summarize_records(records)
+        self.assertEqual(summary["indeterminate"], 3)
+
     def test_analyze_components_merges_osv_provider(self):
         component = us.Component(
             name="CryptoSwift",
@@ -1129,6 +1217,26 @@ class TestIpaSbom(unittest.TestCase):
                 doc = json.load(f)
             self.assertEqual(doc.get("spdxVersion"), "SPDX-2.3")
             self.assertEqual(len(doc.get("packages", [])), 1)
+
+    def test_binary_sbom_namespace_is_unique_valid_uri(self):
+        plist = _MIN_PLIST.replace(
+            b"<key>CFBundleIdentifier</key>",
+            b"<key>CFBundleName</key><string>Minimal App</string><key>CFBundleIdentifier</key>",
+        )
+        namespaces = []
+        for _ in range(2):
+            with tempfile.TemporaryDirectory() as appd, tempfile.TemporaryDirectory() as outd:
+                os.makedirs(os.path.join(appd, "Minimal.app"))
+                with open(os.path.join(appd, "Minimal.app", "Info.plist"), "wb") as f:
+                    f.write(plist)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    ipa.write_binary_sbom(os.path.join(appd, "Minimal.app"), "dir://test", outd)
+                with open(os.path.join(outd, "tidepool-loop-binary-sbom.spdx.json")) as f:
+                    namespaces.append(json.load(f)["documentNamespace"])
+        for ns in namespaces:
+            self.assertNotIn(" ", ns)
+            self.assertRegex(ns, r"^https://[A-Za-z0-9.\-/]+$")
+        self.assertNotEqual(namespaces[0], namespaces[1])
 
     def test_binary_sbom_uses_registered_purl_type(self):
         # 'apple' is not a registered purl type; bundles are pkg:generic.

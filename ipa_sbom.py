@@ -14,13 +14,21 @@ import hashlib
 import json
 import os
 import plistlib
+import re
 import sys
 import tempfile
+import uuid
 import zipfile
 
 import sbom_common
 
 VERSION = "1.0"
+
+
+def _uri_slug(text):
+    """Collapse arbitrary plist-derived text into a URI-path-safe slug."""
+    slug = re.sub(r"-{2,}", "-", re.sub(r"[^a-z0-9.-]+", "-", str(text).lower())).strip("-")
+    return slug or "unnamed"
 
 
 def spdx_id(prefix, content):
@@ -176,7 +184,14 @@ def write_binary_sbom(app_path, source_label, out_dir):
         "dataLicense": "CC0-1.0",
         "SPDXID": "SPDXRef-DOCUMENT",
         "name": f"{app_name}-binary-sbom",
-        "documentNamespace": f"https://tidepool.org/sbom/binary-{app_bundle_id}-{app_version}-{app_build}",
+        # SPDX 2.3 requires a valid URI unique per document instance: slug the
+        # plist-derived values (they may contain spaces) and add a random
+        # suffix so reruns on the same app do not collide.
+        "documentNamespace": (
+            "https://tidepool.org/sbom/binary-"
+            + _uri_slug(f"{app_bundle_id}-{app_version}-{app_build}")
+            + f"-{uuid.uuid4().hex[:8]}"
+        ),
         "creationInfo": {
             "created": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "creators": [

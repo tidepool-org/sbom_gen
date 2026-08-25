@@ -2,6 +2,7 @@
 """Vulnerability coverage helpers for Swift/GitHub dependency inventories."""
 from __future__ import annotations
 
+import functools
 import json
 import re
 import subprocess
@@ -12,6 +13,9 @@ from typing import Any, Dict, List, Optional, Protocol, Sequence, Tuple
 
 
 SEMVER_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$")
+# Full SemVer 2.0.0 shape: core, optional prerelease (kept), optional build
+# metadata (ignored for precedence per spec).
+SEMVER_PRE_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$")
 SHA_RE = re.compile(r"^[0-9a-f]{7,64}$", re.IGNORECASE)
 VERSION_AND_SHA_RE = re.compile(r"^(.*?)\s*\(([0-9a-f]{7,64})\)\s*$", re.IGNORECASE)
 PURL_RE = re.compile(r"^pkg:(?P<type>[^/]+)/(?P<name>[^@]+)(?:@(?P<version>.+))?$")
@@ -353,80 +357,147 @@ def build_target(component: Any) -> CoverageTarget:
     )
 
 
+# (core-tuple, prerelease-identifiers-or-None). Sentinels use out-of-band
+# core tuples so they order below/above every real version.
+_SemverPre = Tuple[Tuple[Any, ...], Optional[Tuple[str, ...]]]
+_SEMVER_NEG_INF: _SemverPre = ((-1,), None)
+_SEMVER_INF: _SemverPre = ((float("inf"),), None)
+
+
+def _parse_semver_pre(version: str) -> Optional[_SemverPre]:
+    m = SEMVER_PRE_RE.match((version or "").strip())
+    if not m:
+        return None
+    core = (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    if m.group(4) is None:
+        return core, None
+    pre = tuple(m.group(4).split("."))
+    if any(p == "" for p in pre):
+        return None
+    return core, pre
+
+
+def _compare_semver_pre(a: _SemverPre, b: _SemverPre) -> int:
+    """SemVer 2.0.0 precedence (spec §11), build metadata already dropped."""
+    if a[0] != b[0]:
+        return -1 if a[0] < b[0] else 1
+    pa, pb = a[1], b[1]
+    if pa is None and pb is None:
+        return 0
+    if pa is None:
+        return 1  # a release outranks any of its prereleases
+    if pb is None:
+        return -1
+    for ia, ib in zip(pa, pb):
+        na, nb = ia.isdigit(), ib.isdigit()
+        if na and nb:
+            va, vb = int(ia), int(ib)
+            if va != vb:
+                return -1 if va < vb else 1
+        elif na:
+            return -1  # numeric identifiers sort below alphanumeric
+        elif nb:
+            return 1
+        elif ia != ib:
+            return -1 if ia < ib else 1
+    if len(pa) == len(pb):
+        return 0
+    return -1 if len(pa) < len(pb) else 1
+
+
 def _version_in_osv_events(version: str, events: Sequence[Dict[str, Any]]) -> Optional[bool]:
     """Evaluate an OSV SEMVER event list against a version.
 
-    Builds the full set of [introduced, fixed)/[introduced, last_affected]
-    intervals and reports affected when the version falls in ANY of them.
-    Events are consumed in the order given (the OSV schema requires producers
-    to emit them sorted). Returns None when the version or any event value is
-    not parseable as x.y.z semver.
+    Follows the OSV schema evaluation model: events are sorted BY THE
+    CONSUMER (the spec only recommends producers sort), then folded into
+    [introduced, fixed) / [introduced, last_affected] intervals; the version
+    is affected when it falls in any interval and is before at least one
+    limit (a missing limit means an implicit {"limit": "*"}). Versions and
+    bounds compare with full SemVer 2.0.0 precedence including prerelease
+    identifiers. Returns None when the version or any event value is not
+    parseable ("0" introduced and "*" limit are the spec's special cases,
+    not parse failures).
     """
-    parsed = _parse_semver(version)
+    parsed = _parse_semver_pre(version)
     if parsed is None:
         return None
     if not events:
         return None
 
-    zero = (0, 0, 0)
-    intervals: List[Tuple[Tuple[int, int, int], Optional[Tuple[int, int, int]], bool]] = []
-    limits: List[Tuple[int, int, int]] = []
-    open_start: Optional[Tuple[int, int, int]] = None
-    seen_known = False
+    seq: List[Tuple[_SemverPre, str]] = []
     for event in events:
         if not isinstance(event, dict):
             continue
-        if "introduced" in event:
-            value = str(event.get("introduced") or "").strip()
-            if value in {"", "0"}:
-                intro = zero
+        for kind in ("introduced", "fixed", "last_affected", "limit"):
+            if kind not in event:
+                continue
+            value = str(event.get(kind) or "").strip()
+            if kind == "introduced" and value == "0":
+                bound = _SEMVER_NEG_INF
+            elif kind == "limit" and value == "*":
+                bound = _SEMVER_INF
             else:
-                intro = _parse_semver(value)
-                if intro is None:
+                bound = _parse_semver_pre(value)
+                if bound is None:
                     return None
-            if open_start is None:
-                open_start = intro
-            seen_known = True
-        if "fixed" in event:
-            fixed = _parse_semver(str(event.get("fixed") or "").strip())
-            if fixed is None:
-                return None
-            if open_start is not None:
-                intervals.append((open_start, fixed, False))
-                open_start = None
-            seen_known = True
-        if "last_affected" in event:
-            last_affected = _parse_semver(str(event.get("last_affected") or "").strip())
-            if last_affected is None:
-                return None
-            if open_start is not None:
-                intervals.append((open_start, last_affected, True))
-                open_start = None
-            seen_known = True
-        if "limit" in event:
-            limit = _parse_semver(str(event.get("limit") or "").strip())
-            if limit is None:
-                return None
-            limits.append(limit)
-            seen_known = True
-    if not seen_known:
+            seq.append((bound, kind))
+    if not seq:
         return None
+    if not any(kind == "introduced" for _, kind in seq):
+        # The schema requires at least one introduced event; without one the
+        # range is malformed and "unaffected" would be the dangerous guess.
+        return None
+    # Stable sort: spec-valid producer ordering is preserved at equal versions.
+    seq.sort(key=functools.cmp_to_key(lambda x, y: _compare_semver_pre(x[0], y[0])))
+
+    intervals: List[Tuple[_SemverPre, Optional[_SemverPre], bool]] = []
+    limits: List[_SemverPre] = []
+    open_start: Optional[_SemverPre] = None
+    for bound, kind in seq:
+        if kind == "introduced":
+            if open_start is None:
+                open_start = bound
+        elif kind == "fixed":
+            if open_start is not None:
+                intervals.append((open_start, bound, False))
+                open_start = None
+        elif kind == "last_affected":
+            if open_start is not None:
+                intervals.append((open_start, bound, True))
+                open_start = None
+        else:
+            limits.append(bound)
     if open_start is not None:
         intervals.append((open_start, None, False))
-    if any(_compare(parsed, limit) >= 0 for limit in limits):
+    # Spec semantics: within the range when before ANY limit event.
+    if limits and not any(_compare_semver_pre(parsed, limit) < 0 for limit in limits):
         return False
     for start, end, end_inclusive in intervals:
-        if _compare(parsed, start) < 0:
+        if _compare_semver_pre(parsed, start) < 0:
             continue
         if end is None:
             return True
-        cmp_end = _compare(parsed, end)
+        cmp_end = _compare_semver_pre(parsed, end)
         if cmp_end < 0 or (end_inclusive and cmp_end == 0):
             return True
     return False
 
 
-def _match_osv_vuln_against_version(vuln: Dict[str, Any], version: Optional[str]) -> Optional[bool]:
+def _match_osv_vuln_against_version(
+    vuln: Dict[str, Any],
+    version: Optional[str],
+    package_key: Optional[str] = None,
+) -> Optional[bool]:
+    """Evaluate an OSV advisory payload against one package version.
+
+    When *package_key* is given, `affected[]` entries naming a DIFFERENT
+    package are skipped — an advisory often covers several packages with
+    different fix versions, and cross-package ranges must not contaminate
+    the verdict. Entries without a package name are still evaluated (the
+    fetch was already package-scoped server-side). If every entry names some
+    other package the result is None (leave it for triage), not a clean
+    False. Per the spec, an exact hit in `affected[].versions` also matches.
+    """
     if not version:
         return None
     affected = vuln.get("affected")
@@ -434,9 +505,19 @@ def _match_osv_vuln_against_version(vuln: Dict[str, Any], version: Optional[str]
         return None
     had_unknown = False
     matched_any = False
+    any_package_matched = False
     for item in affected:
         if not isinstance(item, dict):
             continue
+        if package_key:
+            pkg = item.get("package")
+            name = str(pkg.get("name") or "").strip() if isinstance(pkg, dict) else ""
+            if name and name.lower() != package_key.strip().lower():
+                continue
+        any_package_matched = True
+        versions = item.get("versions")
+        if isinstance(versions, list) and str(version) in {str(v) for v in versions}:
+            matched_any = True
         ranges = item.get("ranges")
         if not isinstance(ranges, list):
             had_unknown = True
@@ -457,6 +538,8 @@ def _match_osv_vuln_against_version(vuln: Dict[str, Any], version: Optional[str]
                 matched_any = True
             elif m is None:
                 had_unknown = True
+    if package_key and not any_package_matched:
+        return None
     if matched_any:
         return True
     if had_unknown:
@@ -630,7 +713,9 @@ def analyze_components(
                             if fixed:
                                 entry["first_patched_versions"].extend(fixed)
 
-                m = _match_osv_vuln_against_version(payload, target.normalized_version)
+                m = _match_osv_vuln_against_version(
+                    payload, target.normalized_version, package_key=target.package_key
+                )
                 entry["range_match"] = m
                 if m is True:
                     matched_any = True
@@ -702,13 +787,14 @@ def summarize_records(records: Sequence[Dict[str, Any]]) -> Dict[str, int]:
     for record in records:
         state = str(record.get("coverage_state") or "")
         status = str(record.get("status") or "")
+        confidence = str(record.get("match_confidence") or "")
         if state == "ecosystem_blindspot":
             blindspot += 1
         if status.startswith("matched"):
             matched += 1
         if status.startswith("unresolved"):
             unresolved += 1
-        if "indeterminate" in status:
+        if confidence == "indeterminate" or "indeterminate" in status:
             indeterminate += 1
         if status == "unresolved_lookup_error":
             lookup_errors += 1
