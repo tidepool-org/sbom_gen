@@ -70,8 +70,8 @@ Syft 1.43, cdxgen, and most generic SBOM tools have no iOS cataloger. They see a
 ### 1. Tidepool flavor is the only release that matters
 Initially scoped to "all non-Dexcom dependencies workspace-wide." Reframed to Tidepool product only. Eliminated noise from DIY-only deps, plugin-standalone resolutions, and version-drift findings that didn't affect what ships.
 
-### 2. Dexcom-vendored code IS in scope (reversed mid-engagement)
-Initial instruction was "ignore dexcom" for security audit triage. Reversed because it ships in the Tidepool Loop App Store binary and FDA expects component completeness in the SBOM. Recorded in auto-memory as `dexcom_in_scope.md` so future sessions don't re-default to excluding.
+### 2. Dexcom-vendored code IS in scope (reversed mid-engagement; re-reversed for Apex, 2026-08-25)
+Initial instruction was "ignore dexcom" for security audit triage. Reversed because it ships in the Tidepool Loop App Store binary and FDA expects component completeness in the SBOM. **Re-reversed 2026-08-25 for the Apex partner SBOMs**: no Apex partner launches with Dexcom, so `unified_sbom.py` now excludes the Dexcom partner components (iCGM SDK, wrapper plugin, `DexcomCGMKitPlugin`/`DexcomG6DemoPlugin` targets) by default; pass `--include-dexcom` when generating an SBOM for a build that ships Dexcom (e.g. the Tidepool Loop App Store flavor). The DIY `dexcom-share-client-swift` is community code, not the partnership, and is always retained.
 
 ### 3. Dexcom binary SDK uses vendor-channel surveillance, not NVD
 Dexcom medical-device CVEs do not reliably publish to NVD (zero hits). The authoritative feeds are:
@@ -142,6 +142,7 @@ Default SSH session lifetime is 2 hours, extends with activity.
 - **`FIREBASE_UMBRELLA_MAPS`** in `tidepool_loop_sbom.py` — add a new entry whenever `Tidepool/CrashlyticsPlugin/Cartfile.resolved` bumps past `8.9.1`. The script flags an unrecognized umbrella version in `excluded.txt` rather than silently dropping Firebase entirely.
 - **`TIDEPOOL_PRODUCTION_SUBMODULES`** — the allowlist defining "what ships in Tidepool Loop." Add new shipping plugins; remove anything no longer in the product. Prefix-matching means nested submodules under an allowlisted parent are auto-included (e.g. `Tidepool/dexcom-icgm-loop-plugin/dexcom-icgm-sdk-ios`).
 - **`TEST_ONLY_SWIFTPM`** — SwiftPM identities to drop from production SBOMs. `--include-test-deps` keeps them in.
+- **Support-group partition** in `unified_sbom.py` (`assign_support_group`, `DEXCOM_*` constants) — partitions every component into `partner` (vendor-supported: Firebase/Crashlytics, Dexcom iCGM SDK), `tidepool` (tidepool-org repos + release targets), or `oss` (community). If a new partner SDK arrives, add its marker to the partner rules; if Dexcom exclusion scope changes, update `DEXCOM_EXCLUSION_MARKER` / `DEXCOM_EXCLUSION_TARGET_NAMES`.
 
 ## What this work did NOT do
 

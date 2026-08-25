@@ -8,7 +8,7 @@ These scripts emit SPDX **2.3** JSON **without** the `spdx-tools` Python package
 
 | Script | Purpose |
 | ------ | ------- |
-| **`unified_sbom.py`** | Canonical standalone generator for Loop-adjacent projects. Manifest SBOM default, optional binary SBOM (`--ipa`/`--app-path`), and always emits evidence bundle (`sbom.spdx.json`, `component-inventory.json`, `generation-metadata.json`, `summary.txt`) plus vulnerability coverage artifacts. |
+| **`unified_sbom.py`** | Canonical standalone generator for Loop-adjacent projects. Manifest SBOM default, optional binary SBOM (`--ipa`/`--app-path`), and always emits evidence bundle (`sbom.spdx.json`, per-support-group `sbom-{partner,oss,tidepool}.spdx.json`, `component-inventory.json`, `generation-metadata.json`, `summary.txt`) plus vulnerability coverage artifacts. Dexcom partner components excluded by default (`--include-dexcom` to keep). |
 | **`tidepool_loop_sbom.py`** | Compatibility wrapper over `unified_sbom.py` with `--sourcedir` alias (preferred human-facing entrypoint). |
 | **`ipa_sbom.py`** | Binary-derived SBOM by walking **`Info.plist`** files inside a `.ipa` or unpacked `.app` (frameworks, appexes, bundles). |
 | **`sbom_common.py`** | Shared minimal **shape validation** for emitted JSON (not a full SPDX conformance validator). |
@@ -157,6 +157,7 @@ Typical usage (from a clone of this repo, with LoopWorkspace checked out separat
 Default output is **`./artifacts/latest`** and always includes:
 
 - `sbom.spdx.json`
+- `sbom-partner.spdx.json` / `sbom-oss.spdx.json` / `sbom-tidepool.spdx.json` (per-support-group partitions)
 - `component-inventory.json`
 - `generation-metadata.json`
 - `summary.txt`
@@ -164,6 +165,18 @@ Default output is **`./artifacts/latest`** and always includes:
 - `coverage-misses.json`
 - `coverage-misses.md` (unless interactive mode is enabled and you choose not to write/update it)
 - `lifecycle-summary.json` (unless lifecycle is disabled)
+
+### Support-group partition
+
+Every component is assigned a `support_group` that partitions the SBOM by who carries maintenance and support:
+
+- **`partner`** — vendor-provided maintenance/support exists. Currently the Firebase/Crashlytics umbrella components and (when included) the Dexcom iCGM SDK.
+- **`tidepool`** — Tidepool-developed or Tidepool-shipped: anything from a `github.com/tidepool-org` repo (including tidepool-org forks of community projects) plus all release-target binaries. Support and maintenance are entirely on Tidepool.
+- **`oss`** — purely open-source community components (Quick, Nimble, `apple/*`, `LoopKit/*`, upstream CryptoSwift, ...). No vendor-provided maintenance or support; ultimately on Tidepool.
+
+The group appears in `component-inventory.json` (`support_group`), in each SPDX package `description` (`support-group:<group>`), as counts in `generation-metadata.json` (`counts.support_groups`) and `summary.txt`, and as three additional per-group SPDX documents (`sbom-<group>.spdx.json`) that can be distributed independently.
+
+**Dexcom exclusion:** because no Apex partner launches with Dexcom, the Dexcom partner components (the iCGM SDK submodule, its Tidepool wrapper plugin submodule, and the `DexcomCGMKitPlugin`/`DexcomG6DemoPlugin` build targets) are **excluded by default**. Pass `--include-dexcom` to keep them. The DIY-community `dexcom-share-client-swift` is not part of the Dexcom partnership and is always retained. Exclusions are recorded in `generation-metadata.json` under `dexcom.excluded_components`.
 
 ### Lifecycle / end-of-support enrichment
 

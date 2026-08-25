@@ -4,6 +4,11 @@ All notable changes to this repository are documented here. The format is inspir
 
 ## [Unreleased]
 
+### Added
+
+- **Support-group partition** (2026-08-25, per Apex partner discussion with Jake): every component is assigned a `support_group` — `partner` (vendor-provided maintenance/support: Firebase/Crashlytics umbrella, Dexcom iCGM SDK), `tidepool` (Tidepool-developed/shipped: `tidepool-org` repos incl. forks, plus release-target binaries), or `oss` (purely community open source; no vendor support). Surfaced in `component-inventory.json`, SPDX package `description` (`support-group:<group>`), `generation-metadata.json` (`counts.support_groups`), `summary.txt`, dashboard records (`by_support_group`), and three new per-group SPDX documents: `sbom-partner.spdx.json`, `sbom-oss.spdx.json`, `sbom-tidepool.spdx.json`.
+- **Dexcom exclusion by default**: no Apex partner launches with Dexcom, so the Dexcom partner components (iCGM SDK submodule, its wrapper plugin submodule, and the `DexcomCGMKitPlugin`/`DexcomG6DemoPlugin` build targets) are dropped from all outputs unless `--include-dexcom` is passed (available on both `unified_sbom.py` and `tidepool_loop_sbom.py`). The DIY-community `dexcom-share-client-swift` is always retained. Exclusions are recorded in `generation-metadata.json` under `dexcom.excluded_components`. 15 new tests.
+
 ### Fixed
 
 - **`vuln_coverage.HttpOsvClient`**: OSV `/v1/query` treats `version` and `commit` as a `oneof` field; sending both in one POST returned HTTP 400. SwiftPM pins normally carry both (semver tag + the tag's resolved SHA), so the prior implementation silently failed on the majority of components. `fetch()` now issues one query per param when both are present and merges unique advisories by id. Verified against the WordPress-iOS smoke inventory: 42/42 OSV calls now succeed (previously 7/42).

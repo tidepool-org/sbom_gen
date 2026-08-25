@@ -33,6 +33,22 @@ VERSION = "1.0"
 
 TEST_ONLY_SWIFTPM = {"cucumberswift", "cucumberswiftexpressions", "loopuitestingkit"}
 
+# Support-group partition (per Apex partner discussion):
+#   partner  - vendor-provided maintenance/support exists (Dexcom iCGM SDK, Crashlytics/Firebase)
+#   tidepool - Tidepool-developed/shipped; support & maintenance entirely on Tidepool
+#   oss      - community open source; no vendor support, ultimately on Tidepool
+SUPPORT_GROUP_PARTNER = "partner"
+SUPPORT_GROUP_TIDEPOOL = "tidepool"
+SUPPORT_GROUP_OSS = "oss"
+
+# "dexcom-icgm-sdk" matches only the partner SDK; the tidepool-org wrapper plugin
+# (dexcom-icgm-loop-plugin) and DIY dexcom-share-client-swift are Tidepool/community code.
+DEXCOM_PARTNER_SDK_MARKER = "dexcom-icgm-sdk"
+# Exclusion scope is broader than the SDK: the wrapper submodule and the Dexcom
+# build targets only exist to ship the partner SDK, so they leave with it.
+DEXCOM_EXCLUSION_MARKER = "dexcom-icgm"
+DEXCOM_EXCLUSION_TARGET_NAMES = {"DexcomCGMKitPlugin", "DexcomG6DemoPlugin"}
+
 FIREBASE_UMBRELLA_MAPS = {
     "8.9.1": [
         ("FirebaseCrashlytics", "8.9.0", "pkg:cocoapods/FirebaseCrashlytics@8.9.0"),
@@ -64,6 +80,7 @@ class Component:
     end_of_support_date: Optional[str] = None
     lifecycle_comment: Optional[str] = None
     lifecycle_source: Optional[str] = None
+    support_group: Optional[str] = None
 
 
 def sh(cmd: Sequence[str], cwd: pathlib.Path) -> Tuple[int, str, str]:
@@ -109,6 +126,32 @@ def git_ref_to_purl(url: str, version: str) -> Optional[str]:
 
 def should_exclude_swiftpm_identity(identity: str, include_test_deps: bool) -> bool:
     return (not include_test_deps) and (identity or "").lower() in TEST_ONLY_SWIFTPM
+
+
+def assign_support_group(c: Component) -> str:
+    haystack = f"{c.name} {c.download_location or ''}".lower()
+    if c.component_type == "carthage-firebase-component":
+        return SUPPORT_GROUP_PARTNER
+    if DEXCOM_PARTNER_SDK_MARKER in haystack:
+        return SUPPORT_GROUP_PARTNER
+    if "github.com/tidepool-org/" in (c.download_location or "").lower():
+        return SUPPORT_GROUP_TIDEPOOL
+    if c.classification == "first-party-binary":
+        return SUPPORT_GROUP_TIDEPOOL
+    return SUPPORT_GROUP_OSS
+
+
+def is_dexcom_component(c: Component) -> bool:
+    haystack = f"{c.name} {c.download_location or ''}".lower()
+    return DEXCOM_EXCLUSION_MARKER in haystack or c.name in DEXCOM_EXCLUSION_TARGET_NAMES
+
+
+def filter_dexcom(components: Sequence[Component], include_dexcom: bool) -> Tuple[List[Component], List[Component]]:
+    if include_dexcom:
+        return list(components), []
+    kept = [c for c in components if not is_dexcom_component(c)]
+    excluded = [c for c in components if is_dexcom_component(c)]
+    return kept, excluded
 
 
 def discover_files(root: pathlib.Path, filename: str) -> List[pathlib.Path]:
@@ -289,10 +332,12 @@ def build_spdx(
     namespace_base: str,
     project_name: str,
     components: List[Component],
+    variant: str = "",
 ) -> Dict[str, object]:
     code, head_sha, _ = sh(["git", "rev-parse", "HEAD"], root)
     revision = head_sha if code == 0 else "unknown"
-    doc_name = f"{project_name.lower()}-manifest-sbom"
+    variant_slug = f"-{variant}" if variant else ""
+    doc_name = f"{project_name.lower()}{variant_slug}-manifest-sbom"
     namespace = f"{namespace_base.rstrip('/')}/{doc_name}-{revision[:12]}"
 
     root_id = spdx_id(project_name, f"{project_name}-{revision}")
@@ -311,6 +356,9 @@ def build_spdx(
 
     for c in components:
         cid = spdx_id(c.component_type, f"{c.name}:{c.version}:{c.source}")
+        description = f"{c.component_type} | {c.classification}"
+        if c.support_group:
+            description += f" | support-group:{c.support_group}"
         pkg = {
             "name": c.name,
             "SPDXID": cid,
@@ -319,7 +367,7 @@ def build_spdx(
             "downloadLocation": c.download_location or "NOASSERTION",
             "filesAnalyzed": False,
             "licenseDeclared": "NOASSERTION",
-            "description": f"{c.component_type} | {c.classification}",
+            "description": description,
             "summary": f"Discovered from {c.source}",
         }
         if c.purl:
@@ -431,6 +479,12 @@ def main() -> int:
     ap.add_argument("--project-name", default="", help="Root package name override (default: basename of source)")
     ap.add_argument("--scheme-path", default="", help="Optional xcscheme path (relative to --source)")
     ap.add_argument("--include-test-deps", action="store_true", default=False, help="Include test-only SwiftPM deps")
+    ap.add_argument(
+        "--include-dexcom",
+        action="store_true",
+        default=False,
+        help="Include Dexcom partner components (excluded by default; no Apex partner launches with Dexcom)",
+    )
     ap.add_argument("--ipa", default="", help="Optional .ipa path for binary SBOM")
     ap.add_argument("--app-path", default="", help="Optional unpacked .app path for binary SBOM")
     ap.add_argument("--coverage-check", dest="coverage_check", action="store_true", help="Enable GHSA + OSV coverage analysis")
@@ -491,6 +545,8 @@ def main() -> int:
     release_targets = parse_release_targets(src, scheme)
 
     all_components = sorted(swiftpm + carthage + submodules + release_targets, key=lambda c: (c.component_type, c.name.lower(), c.version))
+    all_components, dexcom_excluded = filter_dexcom(all_components, include_dexcom=args.include_dexcom)
+    all_components = [replace(c, support_group=assign_support_group(c)) for c in all_components]
 
     lifecycle_summary: Dict[str, int] = {}
     if args.lifecycle_check:
@@ -515,6 +571,16 @@ def main() -> int:
     spdx = build_spdx(src, args.namespace_base, name, all_components)
     spdx_path = out / "sbom.spdx.json"
     spdx_path.write_text(json.dumps(spdx, indent=2) + "\n")
+
+    support_group_counts: Dict[str, int] = {}
+    support_group_paths: Dict[str, str] = {}
+    for group in (SUPPORT_GROUP_PARTNER, SUPPORT_GROUP_OSS, SUPPORT_GROUP_TIDEPOOL):
+        members = [c for c in all_components if c.support_group == group]
+        support_group_counts[group] = len(members)
+        group_doc = build_spdx(src, args.namespace_base, name, members, variant=group)
+        group_path = out / f"sbom-{group}.spdx.json"
+        group_path.write_text(json.dumps(group_doc, indent=2) + "\n")
+        support_group_paths[group] = str(group_path)
 
     (out / "component-inventory.json").write_text(json.dumps([asdict(c) for c in all_components], indent=2) + "\n")
     coverage_path = out / "vulnerability-coverage.json"
@@ -575,7 +641,13 @@ def main() -> int:
             "carthage_components": len(carthage),
             "submodule_components": len(submodules),
             "release_target_components": len(release_targets),
+            "support_groups": support_group_counts,
         },
+        "dexcom": {
+            "included": bool(args.include_dexcom),
+            "excluded_components": sorted(c.name for c in dexcom_excluded),
+        },
+        "support_group_sbom_paths": support_group_paths,
         "coverage": {
             "enabled": bool(args.coverage_check),
             "summary": coverage_report.get("summary", {}),
@@ -602,6 +674,13 @@ def main() -> int:
         f"- Repository revision: {metadata['repo_revision']}",
         f"- Component count: {metadata['counts']['total_components']}",
         f"- SPDX file: {spdx_path}",
+        f"- Support groups: partner={support_group_counts[SUPPORT_GROUP_PARTNER]} "
+        f"oss={support_group_counts[SUPPORT_GROUP_OSS]} "
+        f"tidepool={support_group_counts[SUPPORT_GROUP_TIDEPOOL]}",
+        f"- Per-group SPDX files: {', '.join(support_group_paths.values())}",
+        f"- Dexcom components: "
+        + ("included (--include-dexcom)" if args.include_dexcom
+           else f"excluded ({len(dexcom_excluded)}: {', '.join(sorted(c.name for c in dexcom_excluded)) or 'none found'})"),
         f"- Inventory file: {out / 'component-inventory.json'}",
         f"- Metadata file: {out / 'generation-metadata.json'}",
     ]

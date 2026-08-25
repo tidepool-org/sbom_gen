@@ -1,0 +1,2535 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "tidepool loop 2.0 build 8811-manifest-sbom",
+  "documentNamespace": "https://sbom.tidepool.org/spdxdocs/tidepool loop 2.0 build 8811-manifest-sbom-dc490f4fabfe",
+  "creationInfo": {
+    "creators": [
+      "Tool: unified_sbom.py-v1.0",
+      "Organization: Tidepool"
+    ],
+    "created": "2026-07-01T19:48:56Z"
+  },
+  "documentComment": "Unified manifest SBOM with evidence bundle for Loop-adjacent projects.",
+  "packages": [
+    {
+      "name": "Tidepool Loop 2.0 Build 8811",
+      "SPDXID": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "versionInfo": "dc490f4fabfece88cf981f8161f08bc5e314f757",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "primaryPackagePurpose": "APPLICATION"
+    },
+    {
+      "name": "Loop",
+      "SPDXID": "SPDXRef-app-bundle-9476b83377",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "app-bundle | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product Loop.app."
+    },
+    {
+      "name": "LoopKit",
+      "SPDXID": "SPDXRef-carthage-54b55cad34",
+      "versionInfo": "0fcfc6f2d2f2fc4182779831089335a6917bb2cc",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/LoopKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage | third-party-source",
+      "summary": "Discovered from Tidepool/dexcom-icgm-loop-plugin/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/LoopKit@0fcfc6f2d2f2fc4182779831089335a6917bb2cc"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-16 (14d ago, within 365d threshold)."
+    },
+    {
+      "name": "LoopKit",
+      "SPDXID": "SPDXRef-carthage-386e01be31",
+      "versionInfo": "29550a9cb20ec5e726c386ad1c9fddaa9e8a1a16",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/LoopKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage | third-party-source",
+      "summary": "Discovered from Tidepool/TidepoolOnboarding/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/LoopKit@29550a9cb20ec5e726c386ad1c9fddaa9e8a1a16"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-16 (14d ago, within 365d threshold)."
+    },
+    {
+      "name": "LoopKit",
+      "SPDXID": "SPDXRef-carthage-93115babca",
+      "versionInfo": "899f958b50dd22014d97c4730e44266ad8135805",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/LoopKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage | third-party-source",
+      "summary": "Discovered from Common/TidepoolService/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/LoopKit@899f958b50dd22014d97c4730e44266ad8135805"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-16 (14d ago, within 365d threshold)."
+    },
+    {
+      "name": "Nimble",
+      "SPDXID": "SPDXRef-carthage-84ba7011bc",
+      "versionInfo": "v8.0.1",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/Quick/Nimble.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage | third-party-source",
+      "summary": "Discovered from Common/TrueTime/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/Quick/Nimble@v8.0.1"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-04 (57d ago, within 365d threshold)."
+    },
+    {
+      "name": "Quick",
+      "SPDXID": "SPDXRef-carthage-f80e60a663",
+      "versionInfo": "v2.1.0",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/Quick/Quick.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage | third-party-source",
+      "summary": "Discovered from Common/TrueTime/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/Quick/Quick@v2.1.0"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-18 (44d ago, within 365d threshold)."
+    },
+    {
+      "name": "SwiftCheck",
+      "SPDXID": "SPDXRef-carthage-b645db0601",
+      "versionInfo": "0.12.0",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/typelift/SwiftCheck.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage | third-party-source",
+      "summary": "Discovered from Common/TrueTime/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/typelift/SwiftCheck@0.12.0"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2022-04-03 (1550d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "TidepoolKit",
+      "SPDXID": "SPDXRef-carthage-ae3dc15db9",
+      "versionInfo": "2a1858cf1040d8b01b6f7357551536417ad55b04",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/TidepoolKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage | third-party-source",
+      "summary": "Discovered from Common/TidepoolService/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/TidepoolKit@2a1858cf1040d8b01b6f7357551536417ad55b04"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (22d ago, within 365d threshold)."
+    },
+    {
+      "name": "TidepoolKit",
+      "SPDXID": "SPDXRef-carthage-778e26f723",
+      "versionInfo": "2a1858cf1040d8b01b6f7357551536417ad55b04",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/TidepoolKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage | third-party-source",
+      "summary": "Discovered from Tidepool/TidepoolOnboarding/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/TidepoolKit@2a1858cf1040d8b01b6f7357551536417ad55b04"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (22d ago, within 365d threshold)."
+    },
+    {
+      "name": "TidepoolService",
+      "SPDXID": "SPDXRef-carthage-e7648e3663",
+      "versionInfo": "b7f1db423fef63cdade7902b261e63f177c9e86a",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/TidepoolService.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage | third-party-source",
+      "summary": "Discovered from Tidepool/TidepoolOnboarding/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/TidepoolService@b7f1db423fef63cdade7902b261e63f177c9e86a"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-09-24 (280d ago, within 365d threshold)."
+    },
+    {
+      "name": "FirebaseAnalytics",
+      "SPDXID": "SPDXRef-carthage-firebase-component-d88e80e38e",
+      "versionInfo": "8.9.1",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/firebase/firebase-ios-sdk",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage-firebase-component | third-party-source",
+      "summary": "Discovered from Tidepool/CrashlyticsPlugin/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:cocoapods/FirebaseAnalytics@8.9.1"
+        }
+      ],
+      "comment": "support_level: no longer maintained\nlifecycle_source: exception:firebase-carthage-8.9.x\nFirebase iOS SDK deprecated Carthage binary distribution after 9.x; this is the legacy 8.9.x channel (Cartfile.resolved umbrella).\nMapped from Firebase umbrella 8.9.1.",
+      "validUntilDate": "2022-10-12T00:00:00Z"
+    },
+    {
+      "name": "FirebaseCore",
+      "SPDXID": "SPDXRef-carthage-firebase-component-73f1722d41",
+      "versionInfo": "8.9.1",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/firebase/firebase-ios-sdk",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage-firebase-component | third-party-source",
+      "summary": "Discovered from Tidepool/CrashlyticsPlugin/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:cocoapods/FirebaseCore@8.9.1"
+        }
+      ],
+      "comment": "support_level: no longer maintained\nlifecycle_source: exception:firebase-carthage-8.9.x\nFirebase iOS SDK deprecated Carthage binary distribution after 9.x; this is the legacy 8.9.x channel (Cartfile.resolved umbrella).\nMapped from Firebase umbrella 8.9.1.",
+      "validUntilDate": "2022-10-12T00:00:00Z"
+    },
+    {
+      "name": "FirebaseCoreDiagnostics",
+      "SPDXID": "SPDXRef-carthage-firebase-component-53c1a746c0",
+      "versionInfo": "8.9.0",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/firebase/firebase-ios-sdk",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage-firebase-component | third-party-source",
+      "summary": "Discovered from Tidepool/CrashlyticsPlugin/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:cocoapods/FirebaseCoreDiagnostics@8.9.0"
+        }
+      ],
+      "comment": "support_level: no longer maintained\nlifecycle_source: exception:firebase-carthage-8.9.x\nFirebase iOS SDK deprecated Carthage binary distribution after 9.x; this is the legacy 8.9.x channel (Cartfile.resolved umbrella).\nMapped from Firebase umbrella 8.9.1.",
+      "validUntilDate": "2022-10-12T00:00:00Z"
+    },
+    {
+      "name": "FirebaseCrashlytics",
+      "SPDXID": "SPDXRef-carthage-firebase-component-35994c73bb",
+      "versionInfo": "8.9.0",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/firebase/firebase-ios-sdk",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage-firebase-component | third-party-source",
+      "summary": "Discovered from Tidepool/CrashlyticsPlugin/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:cocoapods/FirebaseCrashlytics@8.9.0"
+        }
+      ],
+      "comment": "support_level: no longer maintained\nlifecycle_source: exception:firebase-carthage-8.9.x\nFirebase iOS SDK deprecated Carthage binary distribution after 9.x; this is the legacy 8.9.x channel (Cartfile.resolved umbrella).\nMapped from Firebase umbrella 8.9.1.",
+      "validUntilDate": "2022-10-12T00:00:00Z"
+    },
+    {
+      "name": "FirebaseInstallations",
+      "SPDXID": "SPDXRef-carthage-firebase-component-975385159b",
+      "versionInfo": "8.9.0",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/firebase/firebase-ios-sdk",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage-firebase-component | third-party-source",
+      "summary": "Discovered from Tidepool/CrashlyticsPlugin/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:cocoapods/FirebaseInstallations@8.9.0"
+        }
+      ],
+      "comment": "support_level: no longer maintained\nlifecycle_source: exception:firebase-carthage-8.9.x\nFirebase iOS SDK deprecated Carthage binary distribution after 9.x; this is the legacy 8.9.x channel (Cartfile.resolved umbrella).\nMapped from Firebase umbrella 8.9.1.",
+      "validUntilDate": "2022-10-12T00:00:00Z"
+    },
+    {
+      "name": "GoogleAppMeasurement",
+      "SPDXID": "SPDXRef-carthage-firebase-component-76d4aa1f3c",
+      "versionInfo": "8.9.1",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/firebase/firebase-ios-sdk",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage-firebase-component | third-party-source",
+      "summary": "Discovered from Tidepool/CrashlyticsPlugin/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:cocoapods/GoogleAppMeasurement@8.9.1"
+        }
+      ],
+      "comment": "support_level: no longer maintained\nlifecycle_source: exception:google-firebase-carthage-8.9.x\nGoogle iOS dep distributed via the deprecated Firebase Carthage 8.9.x channel.\nMapped from Firebase umbrella 8.9.1.",
+      "validUntilDate": "2022-10-12T00:00:00Z"
+    },
+    {
+      "name": "GoogleDataTransport",
+      "SPDXID": "SPDXRef-carthage-firebase-component-0268a1c879",
+      "versionInfo": "9.1.x",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/firebase/firebase-ios-sdk",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage-firebase-component | third-party-source",
+      "summary": "Discovered from Tidepool/CrashlyticsPlugin/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:cocoapods/GoogleDataTransport"
+        }
+      ],
+      "comment": "support_level: no longer maintained\nlifecycle_source: exception:google-firebase-carthage-8.9.x\nGoogle iOS dep distributed via the deprecated Firebase Carthage 8.9.x channel.\nMapped from Firebase umbrella 8.9.1.",
+      "validUntilDate": "2022-10-12T00:00:00Z"
+    },
+    {
+      "name": "GoogleUtilities",
+      "SPDXID": "SPDXRef-carthage-firebase-component-0818bd494b",
+      "versionInfo": "7.6.x",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/firebase/firebase-ios-sdk",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage-firebase-component | third-party-source",
+      "summary": "Discovered from Tidepool/CrashlyticsPlugin/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:cocoapods/GoogleUtilities"
+        }
+      ],
+      "comment": "support_level: no longer maintained\nlifecycle_source: exception:google-firebase-carthage-8.9.x\nGoogle iOS dep distributed via the deprecated Firebase Carthage 8.9.x channel.\nMapped from Firebase umbrella 8.9.1.",
+      "validUntilDate": "2022-10-12T00:00:00Z"
+    },
+    {
+      "name": "nanopb",
+      "SPDXID": "SPDXRef-carthage-firebase-component-2596e81e0a",
+      "versionInfo": "2.30908.0",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/firebase/firebase-ios-sdk",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage-firebase-component | third-party-source",
+      "summary": "Discovered from Tidepool/CrashlyticsPlugin/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:cocoapods/nanopb@2.30908.0"
+        }
+      ],
+      "comment": "support_level: no longer maintained\nlifecycle_source: exception:nanopb-firebase-vendor-fork\nPinned to legacy nanopb 0.3.9.8 (vendor-numbered 2.30908.0) via Firebase 8.9.x. Upstream nanopb is active but this fork-pin is frozen at the Firebase Carthage era.\nMapped from Firebase umbrella 8.9.1.",
+      "validUntilDate": "2022-10-12T00:00:00Z"
+    },
+    {
+      "name": "PromisesObjC",
+      "SPDXID": "SPDXRef-carthage-firebase-component-47b095de88",
+      "versionInfo": "1.2.x",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/firebase/firebase-ios-sdk",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "carthage-firebase-component | third-party-source",
+      "summary": "Discovered from Tidepool/CrashlyticsPlugin/Cartfile.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:cocoapods/PromisesObjC"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-01 (0d ago, within 365d threshold).\nMapped from Firebase umbrella 8.9.1."
+    },
+    {
+      "name": "LoopKit",
+      "SPDXID": "SPDXRef-framework-bf3d228215",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "framework | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product LoopKit.framework."
+    },
+    {
+      "name": "LoopKit-watchOS",
+      "SPDXID": "SPDXRef-framework-5efe0cecec",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "framework | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product LoopKit.framework."
+    },
+    {
+      "name": "LoopKitUI",
+      "SPDXID": "SPDXRef-framework-9bfc64d0e9",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "framework | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product LoopKitUI.framework."
+    },
+    {
+      "name": "LoopKitUI-watchOS",
+      "SPDXID": "SPDXRef-framework-02187ac5b6",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "framework | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product LoopKitUI.framework."
+    },
+    {
+      "name": "LoopTestingKit",
+      "SPDXID": "SPDXRef-framework-d852b063dd",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "framework | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product LoopTestingKit.framework."
+    },
+    {
+      "name": "MockKit",
+      "SPDXID": "SPDXRef-framework-4c7a36867d",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "framework | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product MockKit.framework."
+    },
+    {
+      "name": "MockKitUI",
+      "SPDXID": "SPDXRef-framework-e72ebb2ee1",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "framework | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product MockKitUI.framework."
+    },
+    {
+      "name": "TrueTime-iOS",
+      "SPDXID": "SPDXRef-framework-be5de65c07",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "framework | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product TrueTime.framework."
+    },
+    {
+      "name": "CrashlyticsPluginTidepool",
+      "SPDXID": "SPDXRef-loopplugin-79040b9125",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "loopplugin | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product CrashlyticsPluginTidepool.loopplugin."
+    },
+    {
+      "name": "DexcomCGMKitPlugin",
+      "SPDXID": "SPDXRef-loopplugin-ef8f05e167",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "loopplugin | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product DexcomCGMKitPlugin.loopplugin."
+    },
+    {
+      "name": "DexcomG6DemoPlugin",
+      "SPDXID": "SPDXRef-loopplugin-b955966eeb",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "loopplugin | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product DexcomG6DemoPlugin.loopplugin."
+    },
+    {
+      "name": "InsulinDeliveryLoopKitPlugin",
+      "SPDXID": "SPDXRef-loopplugin-c9bf98ed2f",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "loopplugin | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product InsulinDeliveryLoopKitPlugin.loopplugin."
+    },
+    {
+      "name": "MockInsulinDeliveryPumpPlugin",
+      "SPDXID": "SPDXRef-loopplugin-747af4f5dc",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "loopplugin | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product MockInsulinDeliveryPumpPlugin.loopplugin."
+    },
+    {
+      "name": "TidepoolOnboardingPlugin",
+      "SPDXID": "SPDXRef-loopplugin-7201e5764d",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "loopplugin | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product TidepoolOnboardingPlugin.loopplugin."
+    },
+    {
+      "name": "TidepoolSecurityPlugin",
+      "SPDXID": "SPDXRef-loopplugin-1909ac2cb9",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "loopplugin | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product TidepoolSecurityPlugin.loopplugin."
+    },
+    {
+      "name": "TidepoolServiceKitPlugin",
+      "SPDXID": "SPDXRef-loopplugin-80f9274988",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "loopplugin | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product TidepoolServiceKitPlugin.loopplugin."
+    },
+    {
+      "name": "TidepoolSupportPlugin",
+      "SPDXID": "SPDXRef-loopplugin-d479d4a7e7",
+      "versionInfo": "from-build",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "loopplugin | first-party-binary",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/xcschemes/Tidepool Loop.xcscheme",
+      "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product TidepoolSupportPlugin.loopplugin."
+    },
+    {
+      "name": "Common/TidepoolService",
+      "SPDXID": "SPDXRef-submodule-d980bf72fa",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/TidepoolService.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/TidepoolService@c82dffbd769cac80a4d00c7c428bf15bdb70d28c"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-09-24 (280d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "Common/TrueTime",
+      "SPDXID": "SPDXRef-submodule-2790d3c2c5",
+      "versionInfo": "5.0.3-11-gccb1773",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/TrueTime.swift.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/TrueTime.swift@ccb177303ce91c080ab3ccef1ce818b66da6e411"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-16 (14d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "Common/TrueTime/External/xcconfigs",
+      "SPDXID": "SPDXRef-submodule-6b86e36f58",
+      "versionInfo": "0.7-29-gd78854b",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/jspahrsummers/xcconfigs.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/jspahrsummers/xcconfigs@d78854b22b9567e7f30d748bdd4966c86bcc93a5"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2020-12-02 (2037d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/Amplitude-iOS",
+      "SPDXID": "SPDXRef-submodule-3c72010472",
+      "versionInfo": "v2.2.3-637-g9165657",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/LoopKit/Amplitude-iOS.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/LoopKit/Amplitude-iOS@9165657cde63747e918d00556dc86e2d5be3c0bf"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-23 (8d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/AmplitudeService",
+      "SPDXID": "SPDXRef-submodule-43a3ab8503",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/AmplitudeService.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/AmplitudeService@d5bbcccfd752553e68dc8d0e95f328c31fac19d5"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09 (569d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/CGMBLEKit",
+      "SPDXID": "SPDXRef-submodule-391df81460",
+      "versionInfo": "v3.1-173-g70d42f8",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/CGMBLEKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/CGMBLEKit@70d42f855304f7685a940d38d18e3ba571b73f40"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (249d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/dexcom-share-client-swift",
+      "SPDXID": "SPDXRef-submodule-bd6355c775",
+      "versionInfo": "v1.0-154-gb27510d",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/dexcom-share-client-swift.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/dexcom-share-client-swift@b27510d5e3b507ff4dcc630dd3d49f3d0b64bb06"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (249d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/G7SensorKit",
+      "SPDXID": "SPDXRef-submodule-cae7308edd",
+      "versionInfo": "heads/main",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/G7SensorKit",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/G7SensorKit@181c684a96567fa7ccba4b4df57a8c63aae3ca15"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (249d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/LibreTransmitter",
+      "SPDXID": "SPDXRef-submodule-40dc2a4130",
+      "versionInfo": "heads/main",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/LibreTransmitter",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/LibreTransmitter@1c69e22fd38774fab8ddbfb780145238937cb996"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (249d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/LogglyService",
+      "SPDXID": "SPDXRef-submodule-b2e393b4a2",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/LogglyService.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/LogglyService@989762ceccee0faddfc4438beae566db6ae04ad8"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09 (569d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/LoopOnboarding",
+      "SPDXID": "SPDXRef-submodule-03e7f0caec",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/LoopOnboarding.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/LoopOnboarding@917833094a4a1956e41ab149e38d86e624b306aa"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-05 (118d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/LoopSupport",
+      "SPDXID": "SPDXRef-submodule-6d2b467a7d",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/LoopSupport.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/LoopSupport@a5fb97735b96600f6a380d73026308776d116693"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-20 (102d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/MinimedKit",
+      "SPDXID": "SPDXRef-submodule-09535b4336",
+      "versionInfo": "heads/main",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/MinimedKit",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/MinimedKit@1642f4402ca2f0460eeb216722f69558bc47777f"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-02-06 (145d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/NightscoutRemoteCGM",
+      "SPDXID": "SPDXRef-submodule-11dbc9676e",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/NightscoutRemoteCGM",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/NightscoutRemoteCGM@fabb24a321bcb1472633273e6cc1a075508d7388"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (249d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/NightscoutService",
+      "SPDXID": "SPDXRef-submodule-c87882a53a",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/NightscoutService.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/NightscoutService@2ad3eb85143819eef1aed0a3ff3f195f6a292902"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-08-21 (314d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/OmniBLE",
+      "SPDXID": "SPDXRef-submodule-05cff8c2ee",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/OmniBLE.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/OmniBLE@2c2d503010be131fa132604cc288b3e7a2a54311"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-02-06 (145d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/OmniKit",
+      "SPDXID": "SPDXRef-submodule-b92c322a41",
+      "versionInfo": "heads/main",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/OmniKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/OmniKit@89922285537631bc8162d643f6b76fe124ea9fc7"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-02-06 (145d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/rileylink_ios",
+      "SPDXID": "SPDXRef-submodule-f3e30a1309",
+      "versionInfo": "v3.0-430-g9491bc0",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/rileylink_ios.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/rileylink_ios@9491bc08233f158e1a18ebe9a861c69956d4805a"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09 (569d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "DIY/RileyLinkKit",
+      "SPDXID": "SPDXRef-submodule-19c3f5b69c",
+      "versionInfo": "v3.0-430-g9491bc0",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/RileyLinkKit",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/RileyLinkKit@9491bc08233f158e1a18ebe9a861c69956d4805a"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09 (569d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "Loop",
+      "SPDXID": "SPDXRef-submodule-5d3f15d767",
+      "versionInfo": "v1.9.3-2005-g3dc800c8",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/Loop.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/Loop@3dc800c8e85a3c544c1ffe791dca426aa651da9b"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-30 (1d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "Tidepool/CrashlyticsPlugin",
+      "SPDXID": "SPDXRef-submodule-afeca4046e",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/CrashlyticsPlugin.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/CrashlyticsPlugin@d11461daa7bcb2923812dbf620427034aff8f1f1"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2025-05-16 (411d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "Tidepool/CryptoSwift",
+      "SPDXID": "SPDXRef-submodule-4f6d18a682",
+      "versionInfo": "heads/main",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/CryptoSwift.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/CryptoSwift@f74352ab2c5a619fde52f3372274cba76aedb6ea"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-10-11 (994d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "Tidepool/dexcom-icgm-loop-plugin",
+      "SPDXID": "SPDXRef-submodule-6da38c2fbc",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/dexcom-icgm-loop-plugin.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/dexcom-icgm-loop-plugin@15ae3d54b7a818d6f6e98687b0adbb8235665648"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-07 (55d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "Tidepool/dexcom-icgm-loop-plugin/dexcom-icgm-sdk-ios",
+      "SPDXID": "SPDXRef-submodule-08db75037c",
+      "versionInfo": "remotes/origin/release/v1.1.0-1-gecabf37",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/dexcom-icgm-sdk-ios.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/dexcom-icgm-sdk-ios@ecabf370097174066290f4dd0521d6db94d8e432"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2022-05-04 (1518d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "Tidepool/insulin-delivery-loop-plugin",
+      "SPDXID": "SPDXRef-submodule-258ff85479",
+      "versionInfo": "remotes/origin/main-37-ga2d124f",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/insulin-delivery-loop-plugin.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/insulin-delivery-loop-plugin@a2d124fd60b4cd336357f7ad09fe68f564c01a91"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-11 (20d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "Tidepool/TidepoolOnboarding",
+      "SPDXID": "SPDXRef-submodule-32bf9e774c",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/TidepoolOnboarding.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/TidepoolOnboarding@53af3865f1f2f6756c855df4ff14a63c7e32715c"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-05 (118d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "Tidepool/TidepoolSecurity",
+      "SPDXID": "SPDXRef-submodule-0cb6190637",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/TidepoolSecurity.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/TidepoolSecurity@bb8b35203ca447f866a2be123ae95cc870ef069a"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-06 (572d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "Tidepool/TidepoolSupport",
+      "SPDXID": "SPDXRef-submodule-8e1928cf6f",
+      "versionInfo": "heads/dev",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/TidepoolSupport.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/TidepoolSupport@6743c893f2557e7452daea5534658fd1abdbe86a"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-20 (102d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
+      "name": "amplitude-ios",
+      "SPDXID": "SPDXRef-swiftpm-b3720ccf92",
+      "versionInfo": "94160a550835e6f0a1df9fa76ab3902ac4648a9c",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/amplitude/Amplitude-iOS.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/DIY.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/amplitude/Amplitude-iOS@94160a550835e6f0a1df9fa76ab3902ac4648a9c"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-04-02 (90d ago, within 365d threshold)."
+    },
+    {
+      "name": "analytics-connector-ios",
+      "SPDXID": "SPDXRef-swiftpm-8e2a571935",
+      "versionInfo": "1.0.1 (d3d682a26ca6f4947ece2c2e627971bb41b940fa)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/amplitude/analytics-connector-ios.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/DIY.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/amplitude/analytics-connector-ios@d3d682a26ca6f4947ece2c2e627971bb41b940fa"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-28 (3d ago, within 365d threshold)."
+    },
+    {
+      "name": "base32",
+      "SPDXID": "SPDXRef-swiftpm-f2cdbd47c5",
+      "versionInfo": "d185e44c8b355d34d5c6c6ad502c60cba4599f69",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/mattrubin/Base32.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/DIY.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/mattrubin/Base32@d185e44c8b355d34d5c6c6ad502c60cba4599f69"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2022-12-23 (1286d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "base32",
+      "SPDXID": "SPDXRef-swiftpm-ce5f017551",
+      "versionInfo": "d185e44c8b355d34d5c6c6ad502c60cba4599f69",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/mattrubin/Base32.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/NightscoutService/NightscoutService.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/mattrubin/Base32@d185e44c8b355d34d5c6c6ad502c60cba4599f69"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2022-12-23 (1286d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "bigint",
+      "SPDXID": "SPDXRef-swiftpm-4fa83072d1",
+      "versionInfo": "5.3.0 (0ed110f7555c34ff468e72e1686e59721f2b0da6)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/attaswift/BigInt.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/insulin-delivery-loop-plugin/InsulinDeliveryLoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/attaswift/BigInt@0ed110f7555c34ff468e72e1686e59721f2b0da6"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-30 (0d ago, within 365d threshold)."
+    },
+    {
+      "name": "bigint",
+      "SPDXID": "SPDXRef-swiftpm-d7e18c6f1b",
+      "versionInfo": "5.7.0 (e07e00fa1fd435143a2dcf8b7eec9a7710b2fdfe)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/attaswift/BigInt.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/attaswift/BigInt@e07e00fa1fd435143a2dcf8b7eec9a7710b2fdfe"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-30 (0d ago, within 365d threshold)."
+    },
+    {
+      "name": "bluetoothcommonkit",
+      "SPDXID": "SPDXRef-swiftpm-0470bfe9e9",
+      "versionInfo": "795492804ed1a9ed46b7a2545fcc46d44eb1a50a",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/BluetoothCommonKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/insulin-delivery-loop-plugin/InsulinDeliveryLoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/BluetoothCommonKit@795492804ed1a9ed46b7a2545fcc46d44eb1a50a"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-25 (6d ago, within 365d threshold)."
+    },
+    {
+      "name": "bluetoothcommonkit",
+      "SPDXID": "SPDXRef-swiftpm-a8b80c9887",
+      "versionInfo": "d76841763ad297f8763e1244831365a97f45ccaf",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/BluetoothCommonKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/BluetoothCommonKit@d76841763ad297f8763e1244831365a97f45ccaf"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-25 (6d ago, within 365d threshold)."
+    },
+    {
+      "name": "cryptoswift",
+      "SPDXID": "SPDXRef-swiftpm-729f7782ed",
+      "versionInfo": "1.5.1 (039f56c5d7960f277087a0be51f5eb04ed0ec073)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/krzyzanowskim/CryptoSwift",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/DIY.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/krzyzanowskim/CryptoSwift@039f56c5d7960f277087a0be51f5eb04ed0ec073"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-04-22 (70d ago, within 365d threshold)."
+    },
+    {
+      "name": "cryptoswift",
+      "SPDXID": "SPDXRef-swiftpm-aa46b70401",
+      "versionInfo": "1.8.4 (729e01bc9b9dab466ac85f21fb9ee2bc1c61b258)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/krzyzanowskim/CryptoSwift.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/insulin-delivery-loop-plugin/InsulinDeliveryLoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/krzyzanowskim/CryptoSwift@729e01bc9b9dab466ac85f21fb9ee2bc1c61b258"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-04-22 (70d ago, within 365d threshold)."
+    },
+    {
+      "name": "cryptoswift",
+      "SPDXID": "SPDXRef-swiftpm-0332152d02",
+      "versionInfo": "1.9.0 (e45a26384239e028ec87fbcc788f513b67e10d8f)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/krzyzanowskim/CryptoSwift.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/krzyzanowskim/CryptoSwift@e45a26384239e028ec87fbcc788f513b67e10d8f"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-04-22 (70d ago, within 365d threshold)."
+    },
+    {
+      "name": "float16",
+      "SPDXID": "SPDXRef-swiftpm-cddf7c0e02",
+      "versionInfo": "1.1.1 (936ae66adccf1c91bcaeeb9c0cddde78a13695c3)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/SusanDoggie/Float16.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/SusanDoggie/Float16@936ae66adccf1c91bcaeeb9c0cddde78a13695c3"
+        }
+      ],
+      "comment": "support_level: abandoned\nlifecycle_source: gh_api_archived\nRepository is archived on GitHub (read-only).",
+      "validUntilDate": "2025-01-02T00:00:00Z"
+    },
+    {
+      "name": "float16",
+      "SPDXID": "SPDXRef-swiftpm-bfca7fa57d",
+      "versionInfo": "1.1.1 (936ae66adccf1c91bcaeeb9c0cddde78a13695c3)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/SusanDoggie/Float16.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/insulin-delivery-loop-plugin/InsulinDeliveryLoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/SusanDoggie/Float16@936ae66adccf1c91bcaeeb9c0cddde78a13695c3"
+        }
+      ],
+      "comment": "support_level: abandoned\nlifecycle_source: gh_api_archived\nRepository is archived on GitHub (read-only).",
+      "validUntilDate": "2025-01-02T00:00:00Z"
+    },
+    {
+      "name": "insulindeliveryservicekit",
+      "SPDXID": "SPDXRef-swiftpm-64437fb585",
+      "versionInfo": "92b43261d012ff11ef4a49bd5a89ca4991e0e0c5",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/InsulinDeliveryServiceKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/InsulinDeliveryServiceKit@92b43261d012ff11ef4a49bd5a89ca4991e0e0c5"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-10 (21d ago, within 365d threshold)."
+    },
+    {
+      "name": "insulindeliveryservicekit",
+      "SPDXID": "SPDXRef-swiftpm-c2c850f337",
+      "versionInfo": "e4f5183560bb4380b160e354400172e22ca07eba",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/InsulinDeliveryServiceKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/insulin-delivery-loop-plugin/InsulinDeliveryLoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/InsulinDeliveryServiceKit@e4f5183560bb4380b160e354400172e22ca07eba"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-10 (21d ago, within 365d threshold)."
+    },
+    {
+      "name": "loopalgorithm",
+      "SPDXID": "SPDXRef-swiftpm-6372243d75",
+      "versionInfo": "13cb4b45258cee5be1eb2ad941b374dde53de551",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/LoopAlgorithm",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/LoopAlgorithm@13cb4b45258cee5be1eb2ad941b374dde53de551"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-21 (40d ago, within 365d threshold)."
+    },
+    {
+      "name": "loopalgorithm",
+      "SPDXID": "SPDXRef-swiftpm-02a04676f3",
+      "versionInfo": "52c0ec9471c7b7b6fc63ae59246507009e79a64d",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/LoopKit/LoopAlgorithm",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Common/LoopKit/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/LoopKit/LoopAlgorithm@52c0ec9471c7b7b6fc63ae59246507009e79a64d"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-25 (37d ago, within 365d threshold)."
+    },
+    {
+      "name": "loopalgorithm",
+      "SPDXID": "SPDXRef-swiftpm-7b2d471cc2",
+      "versionInfo": "7ba61e16408e0ac093faf0801c05f159ae8035eb",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/LoopAlgorithm",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/DIY.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/LoopAlgorithm@7ba61e16408e0ac093faf0801c05f159ae8035eb"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-21 (40d ago, within 365d threshold)."
+    },
+    {
+      "name": "loopalgorithm",
+      "SPDXID": "SPDXRef-swiftpm-f8027e8073",
+      "versionInfo": "8093b57fac6c0d9a1f00b94fd4bb4b122a775975",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/LoopAlgorithm",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Common/LoopKit/LoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/LoopAlgorithm@8093b57fac6c0d9a1f00b94fd4bb4b122a775975"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-21 (40d ago, within 365d threshold)."
+    },
+    {
+      "name": "mkringprogressview",
+      "SPDXID": "SPDXRef-swiftpm-9e44308c91",
+      "versionInfo": "660888aab1d2ab0ed7eb9eb53caec12af4955fa7",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/maxkonovalov/MKRingProgressView.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/DIY.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/maxkonovalov/MKRingProgressView@660888aab1d2ab0ed7eb9eb53caec12af4955fa7"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-04 (1153d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "mkringprogressview",
+      "SPDXID": "SPDXRef-swiftpm-d95a548089",
+      "versionInfo": "660888aab1d2ab0ed7eb9eb53caec12af4955fa7",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/maxkonovalov/MKRingProgressView.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/maxkonovalov/MKRingProgressView@660888aab1d2ab0ed7eb9eb53caec12af4955fa7"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-04 (1153d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "nightscoutkit",
+      "SPDXID": "SPDXRef-swiftpm-0b381cb413",
+      "versionInfo": "ca8e2cea82ab465282cd180ce01d64c1cf25478d",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/LoopKit/NightscoutKit",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/DIY.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/LoopKit/NightscoutKit@ca8e2cea82ab465282cd180ce01d64c1cf25478d"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-26 (5d ago, within 365d threshold)."
+    },
+    {
+      "name": "onetimepassword",
+      "SPDXID": "SPDXRef-swiftpm-63c8426a64",
+      "versionInfo": "8e4022f2852d77240d0a17482cbfe325354aac70",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/mattrubin/OneTimePassword",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/DIY.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/mattrubin/OneTimePassword@8e4022f2852d77240d0a17482cbfe325354aac70"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-08-19 (681d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "onetimepassword",
+      "SPDXID": "SPDXRef-swiftpm-188b33135f",
+      "versionInfo": "8e4022f2852d77240d0a17482cbfe325354aac70",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/mattrubin/OneTimePassword",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/NightscoutService/NightscoutService.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/mattrubin/OneTimePassword@8e4022f2852d77240d0a17482cbfe325354aac70"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-08-19 (681d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "potentcodables",
+      "SPDXID": "SPDXRef-swiftpm-9182ee9ee1",
+      "versionInfo": "3.5.0 (660e33e84e00b9bf07bd41dd99ff800600e435e7)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/outfoxx/PotentCodables.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/insulin-delivery-loop-plugin/InsulinDeliveryLoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/outfoxx/PotentCodables@660e33e84e00b9bf07bd41dd99ff800600e435e7"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-08-12 (323d ago, within 365d threshold)."
+    },
+    {
+      "name": "potentcodables",
+      "SPDXID": "SPDXRef-swiftpm-dadb5a10ff",
+      "versionInfo": "3.5.2 (acfa8ee4108255c3f60ecfe11df75f70784a17da)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/outfoxx/PotentCodables.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/outfoxx/PotentCodables@acfa8ee4108255c3f60ecfe11df75f70784a17da"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-08-12 (323d ago, within 365d threshold)."
+    },
+    {
+      "name": "regex",
+      "SPDXID": "SPDXRef-swiftpm-42b179c8c7",
+      "versionInfo": "2.1.1 (76c2b73d4281d77fc3118391877efd1bf972f515)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/sharplet/Regex.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/sharplet/Regex@76c2b73d4281d77fc3118391877efd1bf972f515"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2021-04-13 (1905d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "regex",
+      "SPDXID": "SPDXRef-swiftpm-bfa56d2852",
+      "versionInfo": "2.1.1 (76c2b73d4281d77fc3118391877efd1bf972f515)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/sharplet/Regex.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/insulin-delivery-loop-plugin/InsulinDeliveryLoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/sharplet/Regex@76c2b73d4281d77fc3118391877efd1bf972f515"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2021-04-13 (1905d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "shield",
+      "SPDXID": "SPDXRef-swiftpm-b1f1574683",
+      "versionInfo": "3.5.0 (7d19bf67a55985217a5db9393d99631b5c5ff362)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/outfoxx/shield",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/outfoxx/shield@7d19bf67a55985217a5db9393d99631b5c5ff362"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-01-27 (886d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "shield",
+      "SPDXID": "SPDXRef-swiftpm-7cdd0ad505",
+      "versionInfo": "3.5.0 (7d19bf67a55985217a5db9393d99631b5c5ff362)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/outfoxx/shield",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/insulin-delivery-loop-plugin/InsulinDeliveryLoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/outfoxx/shield@7d19bf67a55985217a5db9393d99631b5c5ff362"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-01-27 (886d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "swift-algorithms",
+      "SPDXID": "SPDXRef-swiftpm-570d1bc50d",
+      "versionInfo": "1.2.1 (87e50f483c54e6efd60e885f7f5aa946cee68023)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/apple/swift-algorithms",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/apple/swift-algorithms@87e50f483c54e6efd60e885f7f5aa946cee68023"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-11-18 (224d ago, within 365d threshold)."
+    },
+    {
+      "name": "swift-algorithms",
+      "SPDXID": "SPDXRef-swiftpm-7c506698ab",
+      "versionInfo": "1.2.1 (87e50f483c54e6efd60e885f7f5aa946cee68023)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/apple/swift-algorithms",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/insulin-delivery-loop-plugin/InsulinDeliveryLoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/apple/swift-algorithms@87e50f483c54e6efd60e885f7f5aa946cee68023"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-11-18 (224d ago, within 365d threshold)."
+    },
+    {
+      "name": "swift-collections",
+      "SPDXID": "SPDXRef-swiftpm-cf850f4862",
+      "versionInfo": "1.0.6 (d029d9d39c87bed85b1c50adee7c41795261a192)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/apple/swift-collections.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/insulin-delivery-loop-plugin/InsulinDeliveryLoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/apple/swift-collections@d029d9d39c87bed85b1c50adee7c41795261a192"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-29 (2d ago, within 365d threshold)."
+    },
+    {
+      "name": "swift-collections",
+      "SPDXID": "SPDXRef-swiftpm-bc019437ed",
+      "versionInfo": "1.2.1 (8c0c0a8b49e080e54e5e328cc552821ff07cd341)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/apple/swift-collections.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/apple/swift-collections@8c0c0a8b49e080e54e5e328cc552821ff07cd341"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-29 (2d ago, within 365d threshold)."
+    },
+    {
+      "name": "swift-numerics",
+      "SPDXID": "SPDXRef-swiftpm-2a9cc4ed93",
+      "versionInfo": "1.0.3 (e0ec0f5f3af6f3e4d5e7a19d2af26b481acb6ba8)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/apple/swift-numerics.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/apple/swift-numerics@e0ec0f5f3af6f3e4d5e7a19d2af26b481acb6ba8"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-01-29 (153d ago, within 365d threshold)."
+    },
+    {
+      "name": "swift-numerics",
+      "SPDXID": "SPDXRef-swiftpm-12655338b4",
+      "versionInfo": "1.0.3 (e0ec0f5f3af6f3e4d5e7a19d2af26b481acb6ba8)",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/apple/swift-numerics.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/insulin-delivery-loop-plugin/InsulinDeliveryLoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/apple/swift-numerics@e0ec0f5f3af6f3e4d5e7a19d2af26b481acb6ba8"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-01-29 (153d ago, within 365d threshold)."
+    },
+    {
+      "name": "swiftcharts",
+      "SPDXID": "SPDXRef-swiftpm-ff296d89d1",
+      "versionInfo": "3d011f67eccb1ffa622fbfccb1348eed80309ae8",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/ivanschuetz/SwiftCharts",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Common/LoopKit/LoopKit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/ivanschuetz/SwiftCharts@3d011f67eccb1ffa622fbfccb1348eed80309ae8"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-09 (1149d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "swiftcharts",
+      "SPDXID": "SPDXRef-swiftpm-15d7186bbb",
+      "versionInfo": "c354c1945bb35a1f01b665b22474f6db28cba4a2",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/ivanschuetz/SwiftCharts",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Common/LoopKit/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/ivanschuetz/SwiftCharts@c354c1945bb35a1f01b665b22474f6db28cba4a2"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-09 (1149d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "swiftcharts",
+      "SPDXID": "SPDXRef-swiftpm-8e2193f3b5",
+      "versionInfo": "c354c1945bb35a1f01b665b22474f6db28cba4a2",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/ivanschuetz/SwiftCharts",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/DIY.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/ivanschuetz/SwiftCharts@c354c1945bb35a1f01b665b22474f6db28cba4a2"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-09 (1149d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "swiftcharts",
+      "SPDXID": "SPDXRef-swiftpm-efa7f54313",
+      "versionInfo": "c354c1945bb35a1f01b665b22474f6db28cba4a2",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/ivanschuetz/SwiftCharts",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/ivanschuetz/SwiftCharts@c354c1945bb35a1f01b665b22474f6db28cba4a2"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-09 (1149d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "tidepoolkit",
+      "SPDXID": "SPDXRef-swiftpm-ec11548fa8",
+      "versionInfo": "4f4747ff647d836c5a27cc1b9c275e5717901e83",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/TidepoolKit",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/TidepoolKit@4f4747ff647d836c5a27cc1b9c275e5717901e83"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (22d ago, within 365d threshold)."
+    },
+    {
+      "name": "tidepoolkit",
+      "SPDXID": "SPDXRef-swiftpm-76b20ae001",
+      "versionInfo": "854a81272e70285b07c33c55f1b3554e849f414b",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/TidepoolKit",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/DIY.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/TidepoolKit@854a81272e70285b07c33c55f1b3554e849f414b"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (22d ago, within 365d threshold)."
+    },
+    {
+      "name": "zipfoundation",
+      "SPDXID": "SPDXRef-swiftpm-62406af765",
+      "versionInfo": "c67b7509ec82ee2b4b0ab3f97742b94ed9692494",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/LoopKit/ZIPFoundation.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from DIY/DIY.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/LoopKit/ZIPFoundation@c67b7509ec82ee2b4b0ab3f97742b94ed9692494"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-09-25 (1010d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    },
+    {
+      "name": "zipfoundation",
+      "SPDXID": "SPDXRef-swiftpm-2442ad9a34",
+      "versionInfo": "c67b7509ec82ee2b4b0ab3f97742b94ed9692494",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/LoopKit/ZIPFoundation.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "swiftpm | third-party-source",
+      "summary": "Discovered from Tidepool/Tidepool.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/LoopKit/ZIPFoundation@c67b7509ec82ee2b4b0ab3f97742b94ed9692494"
+        }
+      ],
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-09-25 (1010d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relatedSpdxElement": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relationshipType": "DESCRIBES"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-app-bundle-9476b83377",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-54b55cad34",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-386e01be31",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-93115babca",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-84ba7011bc",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-f80e60a663",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-b645db0601",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-ae3dc15db9",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-778e26f723",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-e7648e3663",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-firebase-component-d88e80e38e",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-firebase-component-73f1722d41",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-firebase-component-53c1a746c0",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-firebase-component-35994c73bb",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-firebase-component-975385159b",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-firebase-component-76d4aa1f3c",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-firebase-component-0268a1c879",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-firebase-component-0818bd494b",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-firebase-component-2596e81e0a",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-carthage-firebase-component-47b095de88",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-framework-bf3d228215",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-framework-5efe0cecec",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-framework-9bfc64d0e9",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-framework-02187ac5b6",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-framework-d852b063dd",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-framework-4c7a36867d",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-framework-e72ebb2ee1",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-framework-be5de65c07",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-loopplugin-79040b9125",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-loopplugin-ef8f05e167",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-loopplugin-b955966eeb",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-loopplugin-c9bf98ed2f",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-loopplugin-747af4f5dc",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-loopplugin-7201e5764d",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-loopplugin-1909ac2cb9",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-loopplugin-80f9274988",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-loopplugin-d479d4a7e7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-d980bf72fa",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-2790d3c2c5",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-6b86e36f58",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-3c72010472",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-43a3ab8503",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-391df81460",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-bd6355c775",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-cae7308edd",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-40dc2a4130",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-b2e393b4a2",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-03e7f0caec",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-6d2b467a7d",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-09535b4336",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-11dbc9676e",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-c87882a53a",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-05cff8c2ee",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-b92c322a41",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-f3e30a1309",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-19c3f5b69c",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-5d3f15d767",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-afeca4046e",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-4f6d18a682",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-6da38c2fbc",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-08db75037c",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-258ff85479",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-32bf9e774c",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-0cb6190637",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-8e1928cf6f",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-b3720ccf92",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-8e2a571935",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-f2cdbd47c5",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-ce5f017551",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-4fa83072d1",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-d7e18c6f1b",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-0470bfe9e9",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-a8b80c9887",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-729f7782ed",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-aa46b70401",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-0332152d02",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-cddf7c0e02",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-bfca7fa57d",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-64437fb585",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-c2c850f337",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-6372243d75",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-02a04676f3",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-7b2d471cc2",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-f8027e8073",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-9e44308c91",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-d95a548089",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-0b381cb413",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-63c8426a64",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-188b33135f",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-9182ee9ee1",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-dadb5a10ff",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-42b179c8c7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-bfa56d2852",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-b1f1574683",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-7cdd0ad505",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-570d1bc50d",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-7c506698ab",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-cf850f4862",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-bc019437ed",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-2a9cc4ed93",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-12655338b4",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-ff296d89d1",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-15d7186bbb",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-8e2193f3b5",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-efa7f54313",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-ec11548fa8",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-76b20ae001",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-62406af765",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-swiftpm-2442ad9a34",
+      "relationshipType": "DEPENDS_ON"
+    }
+  ]
+}

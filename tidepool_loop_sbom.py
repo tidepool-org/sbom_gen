@@ -20,6 +20,8 @@ def main() -> int:
     ap.add_argument("--project-name", default="", help="Root package name override")
     ap.add_argument("--scheme-path", default="", help="Optional xcscheme path")
     ap.add_argument("--include-test-deps", action="store_true", default=False, help="Include test-only deps")
+    ap.add_argument("--include-dexcom", action="store_true", default=False,
+                    help="Include Dexcom partner components (excluded by default)")
     ap.add_argument("--ipa", default="", help="Optional .ipa for binary SBOM")
     ap.add_argument("--app-path", default="", help="Optional unpacked .app for binary SBOM")
     ap.add_argument("--coverage-check", dest="coverage_check", action="store_true", help="Enable GHSA + OSV coverage analysis")
@@ -68,6 +70,8 @@ def main() -> int:
         cmd.extend(["--scheme-path", args.scheme_path])
     if args.include_test_deps:
         cmd.append("--include-test-deps")
+    if args.include_dexcom:
+        cmd.append("--include-dexcom")
     if args.ipa:
         cmd.extend(["--ipa", args.ipa])
     if args.app_path:

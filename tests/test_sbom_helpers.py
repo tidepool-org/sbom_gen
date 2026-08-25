@@ -65,6 +65,29 @@ class TestWrapperEntrypoint(unittest.TestCase):
         self.assertIn("--sourcedir", p.stdout)
         self.assertIn("--fail-on-coverage-miss", p.stdout)
 
+    def test_wrapper_help_includes_dexcom_flag(self):
+        wrapper = os.path.join(ROOT, "tidepool_loop_sbom.py")
+        p = subprocess.run(["python3", wrapper, "--help"], capture_output=True, text=True, check=False)
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("--include-dexcom", p.stdout)
+
+
+class TestDashboardNormalize(unittest.TestCase):
+    def test_summarize_components_counts_support_groups(self):
+        sys.path.insert(0, os.path.join(ROOT, "dashboard"))
+        try:
+            import normalize
+        finally:
+            sys.path.pop(0)
+        inventory = [
+            {"component_type": "swiftpm", "classification": "third-party-source", "support_group": "oss"},
+            {"component_type": "swiftpm", "classification": "third-party-source", "support_group": "tidepool"},
+            {"component_type": "carthage-firebase-component", "classification": "third-party-source", "support_group": "partner"},
+            {"component_type": "swiftpm", "classification": "third-party-source", "support_group": "oss"},
+        ]
+        summary = normalize._summarize_components(inventory)
+        self.assertEqual(summary["by_support_group"], {"oss": 2, "partner": 1, "tidepool": 1})
+
 
 class TestUnifiedSbom(unittest.TestCase):
     def test_excludes_test_dep_by_default(self):
@@ -146,6 +169,252 @@ class TestUnifiedSbom(unittest.TestCase):
              mock.patch.object(us.subprocess, "run", side_effect=FileNotFoundError("gh")):
             with self.assertRaises(SystemExit):
                 us.preflight_ghsa_auth()
+
+
+class TestSupportGroups(unittest.TestCase):
+    def _component(self, **overrides):
+        defaults = dict(
+            name="swift-collections",
+            component_type="swiftpm",
+            version="1.0.6",
+            source="Package.resolved",
+            classification="third-party-source",
+            download_location="https://github.com/apple/swift-collections.git",
+        )
+        defaults.update(overrides)
+        return us.Component(**defaults)
+
+    def test_firebase_umbrella_component_is_partner(self):
+        c = self._component(
+            name="FirebaseCrashlytics",
+            component_type="carthage-firebase-component",
+            version="8.9.0",
+            source="Cartfile.resolved",
+            download_location="https://github.com/firebase/firebase-ios-sdk",
+        )
+        self.assertEqual(us.assign_support_group(c), "partner")
+
+    def test_dexcom_sdk_submodule_is_partner_despite_tidepool_org_fork(self):
+        c = self._component(
+            name="Tidepool/dexcom-icgm-loop-plugin/dexcom-icgm-sdk-ios",
+            component_type="submodule",
+            classification="first-party-source",
+            download_location="https://github.com/tidepool-org/dexcom-icgm-sdk-ios.git",
+        )
+        self.assertEqual(us.assign_support_group(c), "partner")
+
+    def test_tidepool_org_swiftpm_is_tidepool(self):
+        c = self._component(
+            name="tidepoolkit",
+            download_location="https://github.com/tidepool-org/TidepoolKit",
+        )
+        self.assertEqual(us.assign_support_group(c), "tidepool")
+
+    def test_tidepool_org_submodule_is_tidepool(self):
+        c = self._component(
+            name="DIY/OmniBLE",
+            component_type="submodule",
+            classification="first-party-source",
+            download_location="https://github.com/tidepool-org/OmniBLE.git",
+        )
+        self.assertEqual(us.assign_support_group(c), "tidepool")
+
+    def test_release_target_is_tidepool(self):
+        c = self._component(
+            name="Loop",
+            component_type="app-bundle",
+            version="from-build",
+            source="Loop.xcscheme",
+            classification="first-party-binary",
+            download_location="NOASSERTION",
+        )
+        self.assertEqual(us.assign_support_group(c), "tidepool")
+
+    def test_dexcom_wrapper_plugin_submodule_is_tidepool(self):
+        c = self._component(
+            name="Tidepool/dexcom-icgm-loop-plugin",
+            component_type="submodule",
+            classification="first-party-source",
+            download_location="https://github.com/tidepool-org/dexcom-icgm-loop-plugin.git",
+        )
+        self.assertEqual(us.assign_support_group(c), "tidepool")
+
+    def test_community_repos_are_oss(self):
+        for loc in (
+            "https://github.com/apple/swift-collections.git",
+            "https://github.com/LoopKit/ZIPFoundation.git",
+            "https://github.com/Quick/Nimble.git",
+            "https://github.com/krzyzanowskim/CryptoSwift",
+        ):
+            c = self._component(download_location=loc)
+            self.assertEqual(us.assign_support_group(c), "oss", loc)
+
+    def test_dexcom_partner_components_detected(self):
+        sdk = self._component(
+            name="Tidepool/dexcom-icgm-loop-plugin/dexcom-icgm-sdk-ios",
+            component_type="submodule",
+            classification="first-party-source",
+            download_location="https://github.com/tidepool-org/dexcom-icgm-sdk-ios.git",
+        )
+        wrapper = self._component(
+            name="Tidepool/dexcom-icgm-loop-plugin",
+            component_type="submodule",
+            classification="first-party-source",
+            download_location="https://github.com/tidepool-org/dexcom-icgm-loop-plugin.git",
+        )
+        cgm_target = self._component(
+            name="DexcomCGMKitPlugin",
+            component_type="loopplugin",
+            version="from-build",
+            source="Loop.xcscheme",
+            classification="first-party-binary",
+            download_location="NOASSERTION",
+        )
+        demo_target = self._component(
+            name="DexcomG6DemoPlugin",
+            component_type="loopplugin",
+            version="from-build",
+            source="Loop.xcscheme",
+            classification="first-party-binary",
+            download_location="NOASSERTION",
+        )
+        for c in (sdk, wrapper, cgm_target, demo_target):
+            self.assertTrue(us.is_dexcom_component(c), c.name)
+
+    def test_dexcom_share_client_is_not_dexcom_partner(self):
+        c = self._component(
+            name="DIY/dexcom-share-client-swift",
+            component_type="submodule",
+            classification="first-party-source",
+            download_location="https://github.com/tidepool-org/dexcom-share-client-swift.git",
+        )
+        self.assertFalse(us.is_dexcom_component(c))
+        self.assertEqual(us.assign_support_group(c), "tidepool")
+
+    def test_filter_dexcom_excludes_by_default(self):
+        keep = self._component()
+        drop = self._component(
+            name="DexcomCGMKitPlugin",
+            component_type="loopplugin",
+            classification="first-party-binary",
+            download_location="NOASSERTION",
+        )
+        kept, excluded = us.filter_dexcom([keep, drop], include_dexcom=False)
+        self.assertEqual([c.name for c in kept], ["swift-collections"])
+        self.assertEqual([c.name for c in excluded], ["DexcomCGMKitPlugin"])
+
+    def test_filter_dexcom_keeps_all_when_included(self):
+        keep = self._component()
+        drop = self._component(
+            name="DexcomCGMKitPlugin",
+            component_type="loopplugin",
+            classification="first-party-binary",
+            download_location="NOASSERTION",
+        )
+        kept, excluded = us.filter_dexcom([keep, drop], include_dexcom=True)
+        self.assertEqual(len(kept), 2)
+        self.assertEqual(excluded, [])
+
+    def test_main_emits_partitioned_outputs(self):
+        with tempfile.TemporaryDirectory() as td:
+            subprocess.run(["git", "init"], cwd=td, check=True, capture_output=True, text=True)
+            pathlib.Path(td, "Package.resolved").write_text(json.dumps({
+                "pins": [
+                    {
+                        "identity": "tidepoolkit",
+                        "location": "https://github.com/tidepool-org/TidepoolKit",
+                        "state": {"version": "1.0.0", "revision": "a" * 40},
+                    },
+                    {
+                        "identity": "swift-collections",
+                        "location": "https://github.com/apple/swift-collections.git",
+                        "state": {"version": "1.0.6", "revision": "b" * 40},
+                    },
+                ]
+            }))
+            pathlib.Path(td, "Cartfile.resolved").write_text(
+                'binary "https://dl.google.com/dl/firebase/ios/carthage/FirebaseCrashlyticsBinary.json" "8.9.1"\n'
+            )
+            outd = os.path.join(td, "out")
+            argv = [
+                "unified_sbom.py", "--source", td, "--output-dir", outd,
+                "--no-coverage-check", "--no-lifecycle-check",
+            ]
+            with mock.patch.object(sys, "argv", argv), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                rc = us.main()
+            self.assertEqual(rc, 0)
+
+            for group in ("partner", "oss", "tidepool"):
+                path = os.path.join(outd, f"sbom-{group}.spdx.json")
+                self.assertTrue(os.path.isfile(path), path)
+                with open(path) as f:
+                    sbom_common.validate_spdx_23_document(json.load(f), min_packages=1)
+
+            with open(os.path.join(outd, "component-inventory.json")) as f:
+                inventory = json.load(f)
+            groups = {c["name"]: c["support_group"] for c in inventory}
+            self.assertEqual(groups["tidepoolkit"], "tidepool")
+            self.assertEqual(groups["swift-collections"], "oss")
+            self.assertEqual(groups["FirebaseCrashlytics"], "partner")
+
+            with open(os.path.join(outd, "generation-metadata.json")) as f:
+                metadata = json.load(f)
+            counts = metadata["counts"]["support_groups"]
+            self.assertGreaterEqual(counts["tidepool"], 1)
+            self.assertGreaterEqual(counts["oss"], 1)
+            self.assertGreaterEqual(counts["partner"], 1)
+            self.assertFalse(metadata["dexcom"]["included"])
+            self.assertEqual(metadata["dexcom"]["excluded_components"], [])
+
+    def test_main_records_excluded_dexcom_components(self):
+        # No git submodules in the fixture, so simulate Dexcom arriving via the
+        # release scheme (a build target) and check it is dropped and recorded.
+        with tempfile.TemporaryDirectory() as td:
+            subprocess.run(["git", "init"], cwd=td, check=True, capture_output=True, text=True)
+            scheme_dir = pathlib.Path(td, "Loop.xcodeproj", "xcshareddata", "xcschemes")
+            scheme_dir.mkdir(parents=True)
+            scheme = scheme_dir / "Tidepool Loop.xcscheme"
+            scheme.write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<Scheme><BuildAction><BuildActionEntries>\n'
+                '<BuildActionEntry buildForArchiving="YES">\n'
+                '<BuildableReference BuildableName="DexcomCGMKitPlugin.loopplugin" BlueprintName="DexcomCGMKitPlugin"/>\n'
+                '</BuildActionEntry>\n'
+                '<BuildActionEntry buildForArchiving="YES">\n'
+                '<BuildableReference BuildableName="Loop.app" BlueprintName="Loop"/>\n'
+                '</BuildActionEntry>\n'
+                '</BuildActionEntries></BuildAction></Scheme>\n'
+            )
+            outd = os.path.join(td, "out")
+            argv = [
+                "unified_sbom.py", "--source", td, "--output-dir", outd,
+                "--no-coverage-check", "--no-lifecycle-check",
+            ]
+            with mock.patch.object(sys, "argv", argv), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                rc = us.main()
+            self.assertEqual(rc, 0)
+            with open(os.path.join(outd, "component-inventory.json")) as f:
+                names = {c["name"] for c in json.load(f)}
+            self.assertNotIn("DexcomCGMKitPlugin", names)
+            self.assertIn("Loop", names)
+            with open(os.path.join(outd, "generation-metadata.json")) as f:
+                metadata = json.load(f)
+            self.assertEqual(metadata["dexcom"]["excluded_components"], ["DexcomCGMKitPlugin"])
+
+            # Re-run with --include-dexcom: component stays and is grouped tidepool
+            # (it is a Tidepool-built wrapper target, not the partner SDK itself).
+            outd2 = os.path.join(td, "out2")
+            argv2 = argv[:4] + [outd2] + argv[5:] + ["--include-dexcom"]
+            with mock.patch.object(sys, "argv", argv2), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                rc = us.main()
+            self.assertEqual(rc, 0)
+            with open(os.path.join(outd2, "component-inventory.json")) as f:
+                inventory = json.load(f)
+            groups = {c["name"]: c["support_group"] for c in inventory}
+            self.assertEqual(groups["DexcomCGMKitPlugin"], "tidepool")
 
 
 class TestVulnCoverage(unittest.TestCase):

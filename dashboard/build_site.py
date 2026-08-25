@@ -250,6 +250,7 @@ function openDetail(t){
     <div class="section" style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
       <div><h3>By type</h3>${distTable(c.by_type)}</div>
       <div><h3>By classification</h3>${distTable(c.by_classification)}</div>
+      <div><h3>By support group</h3>${distTable(c.by_support_group)}</div>
     </div>
     <div class="section"><h3>Lifecycle</h3><table>${lifecycleRows(life)}</table></div>`;
   document.getElementById("overlay").classList.add("open");

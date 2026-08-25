@@ -60,18 +60,21 @@ def _slugify(value: str) -> str:
 
 def _summarize_components(inventory: Any) -> Dict[str, Any]:
     if not isinstance(inventory, list):
-        return {"total": 0, "by_type": {}, "by_classification": {}}
+        return {"total": 0, "by_type": {}, "by_classification": {}, "by_support_group": {}}
     by_type: Counter = Counter()
     by_class: Counter = Counter()
+    by_support_group: Counter = Counter()
     for comp in inventory:
         if not isinstance(comp, dict):
             continue
         by_type[comp.get("component_type") or "unknown"] += 1
         by_class[comp.get("classification") or "unknown"] += 1
+        by_support_group[comp.get("support_group") or "unknown"] += 1
     return {
         "total": len(inventory),
         "by_type": dict(sorted(by_type.items(), key=lambda kv: (-kv[1], kv[0]))),
         "by_classification": dict(sorted(by_class.items(), key=lambda kv: (-kv[1], kv[0]))),
+        "by_support_group": dict(sorted(by_support_group.items(), key=lambda kv: (-kv[1], kv[0]))),
     }
 
 
