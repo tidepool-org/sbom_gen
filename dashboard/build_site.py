@@ -183,7 +183,14 @@ function fmtDate(s){ return s ? esc(s.replace("T"," ").replace("Z"," UTC")) : "â
 function coverageBar(cov){
   const total = cov.total_analyzed || 0;
   if(!total) return "";
-  const seg = k => `<span style="width:${(100*(cov[k]||0)/total).toFixed(1)}%;background:${COVER_COLORS[k]}"></span>`;
+  const matched = cov.matched_advisories || 0;
+  // matched records are a subset of resolved; subtract so segments sum to total.
+  const vals = {
+    matched,
+    unresolved: cov.unresolved || 0,
+    resolved: Math.max((cov.resolved || 0) - matched, 0),
+  };
+  const seg = k => `<span style="width:${(100*(vals[k]||0)/total).toFixed(1)}%;background:${COVER_COLORS[k]}"></span>`;
   return `<div class="bar">${seg("matched")}${seg("unresolved")}${seg("resolved")}</div>
    <div class="legend">
      <span><span class="dot" style="background:${COVER_COLORS.matched}"></span>${cov.matched_advisories||0} matched advisories</span>

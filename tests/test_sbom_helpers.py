@@ -208,6 +208,24 @@ class TestDashboardNormalize(unittest.TestCase):
         self.assertEqual(summary["by_support_group"], {"oss": 2, "partner": 1, "tidepool": 1})
 
 
+class TestDashboardBuildSite(unittest.TestCase):
+    def _template(self):
+        sys.path.insert(0, os.path.join(ROOT, "dashboard"))
+        try:
+            import build_site
+        finally:
+            sys.path.pop(0)
+        return build_site._TEMPLATE
+
+    def test_coverage_bar_reads_summary_keys(self):
+        # The coverage summary has no 'matched' key (it is matched_advisories);
+        # the bar must not index the summary object with bare segment names.
+        tpl = self._template()
+        self.assertNotIn("cov[k]", tpl)
+        self.assertIn("vals[k]", tpl)
+        self.assertIn("matched_advisories", tpl)
+
+
 class TestUnifiedSbom(unittest.TestCase):
     def test_excludes_test_dep_by_default(self):
         self.assertTrue(us.should_exclude_swiftpm_identity("LoopUITestingKit", include_test_deps=False))
@@ -299,6 +317,31 @@ class TestUnifiedSbom(unittest.TestCase):
                 rc = us.main()
             self.assertEqual(rc, 1)
             self.assertTrue(os.path.isfile(os.path.join(outd, "coverage-misses.json")))
+
+    def test_component_counts_are_post_filter(self):
+        def comp(name, ctype, classification="third-party-source", location=""):
+            return us.Component(
+                name=name, component_type=ctype, version="1.0.0", source="s",
+                classification=classification, download_location=location,
+            )
+
+        comps = [
+            comp("icgm-wrapper", "swiftpm", location="https://github.com/example/dexcom-icgm-sdk.git"),
+            comp("GoodDep", "swiftpm", location="https://github.com/example/GoodDep.git"),
+            comp("SomeCarthage", "carthage"),
+            comp("somesub", "submodule", classification="first-party-source"),
+            comp("Loop", "app-bundle", classification="first-party-binary"),
+        ]
+        kept, excluded = us.filter_dexcom(comps, include_dexcom=False)
+        counts = us.component_counts(kept, excluded)
+        self.assertEqual(counts["total_components"], 4)
+        self.assertEqual(counts["dexcom_excluded_components"], 1)
+        per_type_sum = (
+            counts["swiftpm_components"] + counts["carthage_components"]
+            + counts["submodule_components"] + counts["release_target_components"]
+        )
+        self.assertEqual(per_type_sum, counts["total_components"])
+        self.assertEqual(counts["swiftpm_components"], 1)
 
     def test_preflight_ghsa_auth_passes_with_gh_token(self):
         with mock.patch.dict(os.environ, {"GH_TOKEN": "x", "GITHUB_TOKEN": ""}, clear=False):
@@ -1039,6 +1082,20 @@ class TestIpaSbom(unittest.TestCase):
             self.assertEqual(doc.get("spdxVersion"), "SPDX-2.3")
             self.assertEqual(len(doc.get("packages", [])), 1)
 
+    def test_binary_sbom_uses_registered_purl_type(self):
+        # 'apple' is not a registered purl type; bundles are pkg:generic.
+        with tempfile.TemporaryDirectory() as appd, tempfile.TemporaryDirectory() as outd:
+            os.makedirs(os.path.join(appd, "Minimal.app"))
+            with open(os.path.join(appd, "Minimal.app", "Info.plist"), "wb") as f:
+                f.write(_MIN_PLIST)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ipa.write_binary_sbom(os.path.join(appd, "Minimal.app"), "dir://test", outd)
+            with open(os.path.join(outd, "tidepool-loop-binary-sbom.spdx.json")) as f:
+                doc = json.load(f)
+            locator = doc["packages"][0]["externalRefs"][0]["referenceLocator"]
+            self.assertTrue(locator.startswith("pkg:generic/"), locator)
+            self.assertNotIn("pkg:apple", json.dumps(doc))
+
 
 class TestEvidenceConsistency(unittest.TestCase):
     """The tracked KVA must agree with the captured advisory ground truth.
@@ -1089,23 +1146,34 @@ class TestEvidenceConsistency(unittest.TestCase):
 
 
 class TestCommittedArtifacts(unittest.TestCase):
-    """If checked-in SBOM samples exist, ensure they still pass minimal validation."""
+    """Validate the local (git-ignored) build-8811 evidence bundles when present.
 
-    def test_loop_output_manifest_sbom_if_present(self):
-        path = os.path.join(ROOT, "loop_output", "tidepool-loop-sbom.spdx.json")
-        if not os.path.isfile(path):
-            self.skipTest(f"no sample at {path}")
-        with open(path) as f:
-            doc = json.load(f)
-        sbom_common.validate_spdx_23_document(doc, min_packages=1)
+    These exist on machines that have generated or downloaded the evidence;
+    clones without them skip. Paths track the current bundle layout — if the
+    layout moves again, update here so these do not silently skip forever.
+    """
 
-    def test_loop_output_binary_sbom_if_present(self):
-        path = os.path.join(ROOT, "loop_output_binary", "tidepool-loop-binary-sbom.spdx.json")
-        if not os.path.isfile(path):
-            self.skipTest(f"no sample at {path}")
-        with open(path) as f:
+    MANIFEST_PATHS = (
+        os.path.join(ROOT, "loop_output_build8811", "sbom.spdx.json"),
+        os.path.join(ROOT, "8811", "tidepool-loop-manifest-sbom.spdx.json"),
+    )
+    BINARY_PATH = os.path.join(ROOT, "8811", "tidepool-loop-binary-sbom.spdx.json")
+
+    def test_manifest_sboms_if_present(self):
+        found = [p for p in self.MANIFEST_PATHS if os.path.isfile(p)]
+        if not found:
+            self.skipTest(f"no local evidence bundle at any of {self.MANIFEST_PATHS}")
+        for path in found:
+            with open(path) as f:
+                doc = json.load(f)
+            sbom_common.validate_spdx_23_document(doc, min_packages=2)
+
+    def test_binary_sbom_if_present(self):
+        if not os.path.isfile(self.BINARY_PATH):
+            self.skipTest(f"no local evidence bundle at {self.BINARY_PATH}")
+        with open(self.BINARY_PATH) as f:
             doc = json.load(f)
-        sbom_common.validate_spdx_23_document(doc, min_packages=1)
+        sbom_common.validate_spdx_23_document(doc, min_packages=2)
 
 
 if __name__ == "__main__":

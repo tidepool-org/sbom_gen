@@ -83,7 +83,7 @@ def make_package(name, version, build, bundle_id, kind, rel_path):
     label = f"{kind}-{name}"
     pid = spdx_id(label, f"{bundle_id}-{version}-{build}")
     version_info = f"{version} (build {build})" if build and build != version else version
-    purl = f"pkg:apple/{bundle_id}@{version}" if bundle_id else f"pkg:apple/{name}@{version}"
+    purl = f"pkg:generic/{bundle_id}@{version}" if bundle_id else f"pkg:generic/{name}@{version}"
     return pid, {
         "name": name,
         "SPDXID": pid,
@@ -126,7 +126,7 @@ def write_binary_sbom(app_path, source_label, out_dir):
         "externalRefs": [{
             "referenceCategory": "PACKAGE-MANAGER",
             "referenceType": "purl",
-            "referenceLocator": f"pkg:apple/{app_bundle_id}@{app_version}",
+            "referenceLocator": f"pkg:generic/{app_bundle_id}@{app_version}",
         }],
         "comment": (
             f"Root iOS application bundle. min_os={app_min_os} sdk={app_sdk} "

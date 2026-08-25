@@ -161,6 +161,24 @@ def filter_dexcom(components: Sequence[Component], include_dexcom: bool) -> Tupl
     return kept, excluded
 
 
+def component_counts(
+    components: Sequence[Component], dexcom_excluded: Sequence[Component]
+) -> Dict[str, int]:
+    """Per-type counts over the FINAL component set, so they always sum to the
+    total (earlier versions counted pre-filter lists and could disagree)."""
+    swiftpm = sum(1 for c in components if c.component_type == "swiftpm")
+    carthage = sum(1 for c in components if c.component_type.startswith("carthage"))
+    submodule = sum(1 for c in components if c.component_type == "submodule")
+    return {
+        "total_components": len(components),
+        "swiftpm_components": swiftpm,
+        "carthage_components": carthage,
+        "submodule_components": submodule,
+        "release_target_components": len(components) - swiftpm - carthage - submodule,
+        "dexcom_excluded_components": len(dexcom_excluded),
+    }
+
+
 def discover_files(root: pathlib.Path, filename: str) -> List[pathlib.Path]:
     out: List[pathlib.Path] = []
     for dirpath, _dirs, files in os.walk(root):
@@ -714,11 +732,7 @@ def main() -> int:
             "xcodebuild": xcode_out if code_xc == 0 else xcode_err,
         },
         "counts": {
-            "total_components": len(all_components),
-            "swiftpm_components": len(swiftpm),
-            "carthage_components": len(carthage),
-            "submodule_components": len(submodules),
-            "release_target_components": len(release_targets),
+            **component_counts(all_components, dexcom_excluded),
             "support_groups": support_group_counts,
         },
         "dexcom": {
