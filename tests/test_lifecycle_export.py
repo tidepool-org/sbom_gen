@@ -432,6 +432,23 @@ class TestWorkbookRender(unittest.TestCase):
             self.assertIn("OtherApp", banner)
             self.assertNotIn("8811", banner)
 
+    def test_workbook_sheets_are_print_ready(self):
+        # The workbook is the filed FDA deliverable: every sheet must print
+        # with its header row repeating on each page, landscape, fit-to-width.
+        from openpyxl import load_workbook
+        d = doc([pkg("SomeKit", purl="pkg:generic/org.tidepool.SomeKit@1.0")])
+        with tempfile.TemporaryDirectory() as td:
+            out = os.path.join(td, "wb.xlsx")
+            le.build(d, [], out, crosswalk={})
+            wb = load_workbook(out)
+            for name in ("Lifecycle Mapping", "Reconciliation Gap"):
+                ws = wb[name]
+                # openpyxl normalizes "1:1" to absolute form on round-trip
+                self.assertEqual(ws.print_title_rows, "$1:$1", name)
+                self.assertEqual(ws.page_setup.orientation, "landscape", name)
+                self.assertEqual(ws.page_setup.fitToWidth, 1, name)
+                self.assertTrue(ws.sheet_properties.pageSetUpPr.fitToPage, name)
+
     def test_methodology_does_not_deny_the_prefix_branch(self):
         # The sheet may not claim attribution is "never guessed from
         # bundle-identifier prefixes" while the release-target branch does

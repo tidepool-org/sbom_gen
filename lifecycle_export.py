@@ -41,6 +41,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.properties import PageSetupProperties
 
 from unified_sbom import (
     DEXCOM_EXCLUSION_MARKER,
@@ -520,6 +521,15 @@ def build(
     ws3.column_dimensions["A"].width = 36
     ws3.column_dimensions["B"].width = 100
     ws3["A1"].font = Font(bold=True, size=13)
+
+    # The workbook is the filed deliverable: make every sheet print-ready
+    # (header row repeats per page, landscape, fit to one page wide).
+    for sheet in (ws, ws2, ws3):
+        sheet.print_title_rows = "1:1"
+        sheet.page_setup.orientation = "landscape"
+        sheet.page_setup.fitToWidth = 1
+        sheet.page_setup.fitToHeight = 0
+        sheet.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
 
     wb.save(out_path)
     return counts, len(rows), len(gaps)
