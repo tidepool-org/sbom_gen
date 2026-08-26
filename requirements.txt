@@ -1,1 +1,7 @@
-spdx-tools==0.6.1
+# Runtime dependencies beyond the Python stdlib.
+#
+# The SBOM generation pipeline itself (unified_sbom.py, tidepool_loop_sbom.py,
+# ipa_sbom.py, vuln_coverage.py, lifecycle.py, validate_bundle.py) is
+# deliberately stdlib-only. openpyxl is required only by lifecycle_export.py,
+# which renders the FDA §V.A.4.b lifecycle mapping workbook (.xlsx).
+openpyxl>=3.1

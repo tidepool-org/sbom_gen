@@ -1,0 +1,70 @@
+name: "Tidepool SBOM"
+description: "Generate an SBOM + vulnerability-coverage evidence bundle for a checked-out source tree."
+author: "Tidepool"
+
+# Composite action for repos that want SBOM generation as a single step inside
+# an existing job (the source must already be checked out — pass its path).
+# For a turnkey job, prefer the reusable workflow (pin @main or a commit SHA
+# until a release tag exists):
+#   uses: tidepool-org/sbom_gen/.github/workflows/sbom.yml@main
+
+inputs:
+  source-dir:
+    description: "Path to the already-checked-out source tree."
+    required: true
+  analyzer:
+    description: "Analyzer id. Only 'ios-swift' is implemented; any other value fails the step rather than silently running the wrong analyzer."
+    default: "ios-swift"
+  target-slug:
+    description: "Dashboard slug (e.g. loop, blip)."
+    default: ""
+  display-name:
+    description: "Human-friendly target name."
+    default: ""
+  output-dir:
+    description: "Where to write the evidence bundle."
+    default: "artifacts_out"
+  coverage-check:
+    default: "true"
+  image:
+    default: "ghcr.io/tidepool-org/sbom_gen:latest"
+  ghsa-token:
+    description: "Token for GHSA advisory lookups (gh api)."
+    default: ""
+
+outputs:
+  record:
+    description: "Path to the normalized dashboard record.json."
+    value: ${{ steps.run.outputs.record }}
+
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        SRC: ${{ inputs.source-dir }}
+        OUT: ${{ inputs.output-dir }}
+        GHSA: ${{ inputs.ghsa-token }}
+        ANALYZER: ${{ inputs.analyzer }}
+      run: |
+        set -euo pipefail
+        if [ "$ANALYZER" != "ios-swift" ]; then
+          echo "::error::Analyzer '$ANALYZER' is not implemented. Only 'ios-swift' exists;" \
+               "running it against a different ecosystem would produce an empty or wrong SBOM." >&2
+          exit 1
+        fi
+        mkdir -p "$OUT"
+        args=(--rm -e OUTPUT_DIR=/out -v "$PWD/$OUT:/out"
+              -e SOURCE_DIR=/src -v "$(cd "$SRC" && pwd):/src"
+              -e COVERAGE_CHECK=${{ inputs.coverage-check == 'true' && '1' || '0' }})
+        [ -n "$GHSA" ] && args+=(-e GITHUB_TOKEN="$GHSA" -e GH_TOKEN="$GHSA")
+        docker pull "$IMAGE"
+        docker run "${args[@]}" "$IMAGE"
+        python3 "${{ github.action_path }}/dashboard/normalize.py" \
+          --artifacts-dir "$OUT" --out "$OUT/record.json" \
+          --target "${{ inputs.target-slug }}" \
+          --display-name "${{ inputs.display-name }}" \
+          --analyzer "${{ inputs.analyzer }}"
+        echo "record=$OUT/record.json" >> "$GITHUB_OUTPUT"

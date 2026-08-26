@@ -1,0 +1,37 @@
+# Example: drop this into blip (or any Tidepool repo) as
+# .github/workflows/sbom.yml to get SBOM + coverage on every push to the
+# default branch and a weekly refresh. The heavy lifting lives in sbom_gen;
+# this file is just the ~10-line hook.
+#
+# One-time setup in the caller repo:
+#   - Add secret SBOM_DASHBOARD_TOKEN (write access to tidepool-org/sbom_gen)
+#     if you want results on the shared dashboard.
+#   - For a private target, add SBOM_REPO_TOKEN with read access.
+
+name: SBOM
+
+on:
+  push:
+    branches: [master, main]
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  sbom:
+    # No release tag exists yet: pin @main or a commit SHA.
+    uses: tidepool-org/sbom_gen/.github/workflows/sbom.yml@main
+    with:
+      repository: ${{ github.repository }}
+      ref: ${{ github.sha }}
+      # NOTE: blip needs a 'node-web' analyzer, which is NOT implemented yet.
+      # The workflow fails fast on any analyzer other than 'ios-swift', so this
+      # example cannot run against blip until that analyzer lands.
+      analyzer: node-web
+      target_slug: blip
+      display_name: "Tidepool blip"
+      publish_dashboard: true
+    secrets:
+      repo_token: ${{ secrets.SBOM_REPO_TOKEN }}
+      ghsa_token: ${{ secrets.SBOM_GHSA_TOKEN }}
+      dashboard_token: ${{ secrets.SBOM_DASHBOARD_TOKEN }}

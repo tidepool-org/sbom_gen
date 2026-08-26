@@ -1,2 +1,32 @@
 .env
 output/*
+
+# OS / editor / Python noise
+.DS_Store
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.vscode/
+.idea/
+
+# Large local artifacts (regenerate with scripts)
+*.ipa
+artifacts/
+artifacts_out/
+loop_output/
+loop_output_binary/
+loop_output_*/
+artifacts_docker_smoke*/
+8811/
+loop-ref/
+
+# Local working material (not for version control)
+tmp_wp_repo/
+.claude/
+*.backup.docx
+Premarket-Cybersecurity-Guidance-2026.pdf

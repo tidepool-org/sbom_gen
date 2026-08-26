@@ -1,0 +1,9 @@
+# actionlint 1.7.x's static context schema predates job.workflow_sha
+# (documented: for jobs defined in a reusable workflow it is the commit SHA of
+# the reusable workflow file — see GitHub docs "Contexts reference"; note it is
+# NOT available on GitHub Enterprise Server as of 2026-06). Suppress only that
+# unknown-property error.
+paths:
+  .github/workflows/sbom.yml:
+    ignore:
+      - 'property "workflow_sha" is not defined in object type'
