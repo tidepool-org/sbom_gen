@@ -4,6 +4,70 @@ All notable changes to this repository are documented here. The format is inspir
 
 ## [Unreleased]
 
+### Fixed (2026-08-26 external review round 3 — 16 verified findings)
+
+The round-2 rewrite itself was re-reviewed; the findings were regressions and
+gaps in that rewrite, all execution-verified. Fixed:
+
+- **Authorship vs responsibility separated** (`lifecycle_export.py`): the
+  round-2 code mapped `support_group` onto Originator, declaring tidepool-org
+  FORKS (e.g. TrueTime — Instacart's library) "Tidepool Project / First-party"
+  authorship. CROSSWALK entries now carry an explicit audited `origin` field
+  (`upstream-oss` / `first-party`) driving Originator/Category, while
+  `support_group` drives only Maintenance Responsibility; a fork keeps its
+  upstream originator with Tidepool responsibility.
+- **Gap sheet honesty**: no more false "NO" rows for components the submitted
+  document contains (the shipped app itself was being reported missing from
+  its own SBOM). A submitted name absorbs exactly one distinct inventory
+  record; multiple same-named pins all surface as "AMBIGUOUS (name match
+  only)" instead of being arbitrarily absorbed or falsely reported absent,
+  and a crosswalk key's submitted row can no longer double-absorb a different
+  same-named pin. 8811 gap mix: 50 NO / 6 AMBIGUOUS.
+- **EOS provenance filter**: `gh_api_*`-sourced `end_of_support_date` values
+  (an archived repo's last-push date) never pre-fill the EOS column — only
+  explicitly documented dates qualify. Level still pre-fills ("Abandoned"
+  for archived repos) with the archive fact in the basis.
+- **Dexcom wrapper frameworks**: name-prefix detection moves DexcomCGMKit /
+  DexcomCGMKitUI (org.tidepool bundle ids, built from the excluded partner
+  submodule) from PROPOSED-with-false-evidence to BLOCKED (now 16 blocked).
+  A CROSSWALK key the Dexcom branch would shadow now aborts instead of
+  becoming a silent no-op.
+- **Methodology truthfulness**: the sheet no longer denies the bundle-prefix
+  branch; it states that non-crosswalked org.tidepool/com.loopkit rows are
+  attributed by prefix as manufacturer policy statements pending sign-off,
+  and those rows' Crosswalk cells say "none (bundle-id prefix match)".
+  Manifest-inventory provenance added to the sheet.
+- **Exactly-one crosswalk resolution**: a target matching multiple inventory
+  records aborts (round 2 silently took the first when the records' consumed
+  fields happened to agree). Root detection requires exactly one DESCRIBES
+  with a target (multi-root/converter documents abort instead of producing a
+  confidently wrong workbook with the guard disabled).
+- **Real ISO-8601 validation**: `--determined-on` is parsed with
+  `date.fromisoformat` — calendar-impossible and newline-suffixed values are
+  rejected, not stamped into the attestation column.
+- **Structured errors in the exporter**: `main()` wraps input loading and
+  build; bad paths/JSON/shapes exit 2 with `error:` instead of tracebacks.
+  `compute_rows` validates document and inventory shapes.
+- **Parser edge hardening** (`unified_sbom.py`): non-dict lockfile JSON and
+  non-dict pin entries raise the structured RuntimeError (no more
+  AttributeError tracebacks colliding with exit 1); malformed xcschemes
+  convert `ET.ParseError` (a SyntaxError subclass the except tuple missed) to
+  RuntimeError, and DTD/entity declarations in xcschemes are refused outright;
+  Cartfile directives without a pinned version abort instead of emitting
+  unmatchable `@unknown` purls; trailing `#` comments are accepted; scp-form
+  git URLs are normalized (fixing support-group misclassification); non-URL
+  binary specs get `NOASSERTION` download locations.
+- **Witness grammar unified** (`validate_bundle.py`): the submodule witness
+  now uses the exact status-line grammar `parse_submodules` uses (and accepts
+  sha256-format 64-hex ids), so the two halves of the D-1 defense can no
+  longer contradict each other on a self-consistent bundle.
+- **Stale artifact removed**: the tracked repo-root
+  `tidepool-loop-manifest-sbom.spdx.json` (2026-07-01, 110 packages, old
+  comment format) contradicted the regenerated evidence for the same build
+  and is deleted; the tracked fixture is the single committed manifest SBOM.
+
+Suite: 171 tests, 0 skips.
+
 ### Fixed (2026-08-26 external review round 2 — 21 verified findings)
 
 Remediation of the second external review (`bb615b4..HEAD`): the D-1 parser

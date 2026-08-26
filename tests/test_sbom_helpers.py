@@ -1621,6 +1621,52 @@ class TestParserFailClosed(unittest.TestCase):
             comps = us.parse_carthage(root)
         self.assertEqual([c.name for c in comps], ["fine"])
 
+    def test_malformed_swiftpm_json_shapes_raise_runtime_error(self):
+        # json.loads can return non-dicts; every shape must surface as the
+        # structured RuntimeError, never an AttributeError/TypeError traceback.
+        for content in ("[]", "null", '"pins"', '{"pins": ["foo"]}'):
+            with tempfile.TemporaryDirectory() as td:
+                pathlib.Path(td, "Package.resolved").write_text(content)
+                with self.assertRaises(RuntimeError, msg=repr(content)) as ctx:
+                    us.parse_swiftpm(pathlib.Path(td), include_test_deps=False)
+                self.assertIn("Package.resolved", str(ctx.exception))
+
+    def test_malformed_xcscheme_raises_runtime_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            scheme = pathlib.Path(td, "Tidepool Loop.xcscheme")
+            scheme.write_text("<Scheme><Unclosed")
+            with self.assertRaises(RuntimeError) as ctx:
+                us.parse_release_targets(pathlib.Path(td), scheme)
+            self.assertIn("xcscheme", str(ctx.exception))
+
+    def test_carthage_versionless_directive_raises(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._carthage_root(td, 'github "org/x"\n')
+            with self.assertRaises(RuntimeError) as ctx:
+                us.parse_carthage(root)
+            self.assertIn("org/x", str(ctx.exception))
+
+    def test_carthage_trailing_comment_is_accepted(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._carthage_root(
+                td, 'github "org/repo" "1.0" # pinned by security review\n')
+            comps = us.parse_carthage(root)
+        self.assertEqual([(c.name, c.version) for c in comps], [("repo", "1.0")])
+
+    def test_carthage_scp_git_url_is_normalized(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._carthage_root(
+                td, 'git "git@github.com:tidepool-org/Foo.git" "abc1234"\n')
+            comps = us.parse_carthage(root)
+        self.assertEqual(comps[0].download_location,
+                         "https://github.com/tidepool-org/Foo.git")
+
+    def test_carthage_non_url_binary_spec_gets_noassertion_location(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._carthage_root(td, 'binary "MyFramework.json" "1.0"\n')
+            comps = us.parse_carthage(root)
+        self.assertEqual(comps[0].download_location, "NOASSERTION")
+
     def test_carthage_both_firebase_umbrella_lines_dedupe(self):
         with tempfile.TemporaryDirectory() as td:
             root = self._carthage_root(
@@ -1689,6 +1735,28 @@ class TestSubmoduleWitness(unittest.TestCase):
         errors = validate_bundle.check_submodule_witness(
             self._meta(["fatal: not a git repository"]), self._inv([]))
         self.assertTrue(any("status line" in e for e in errors), errors)
+
+    def test_sha256_object_format_ids_are_witnessed(self):
+        import validate_bundle
+        sha256 = "c" * 64
+        errors = validate_bundle.check_submodule_witness(
+            self._meta([f" {sha256} Common/LoopKit (023736e)"]),
+            self._inv(["Common/LoopKit"]))
+        self.assertEqual(errors, [])
+
+    def test_witness_grammar_matches_parser_grammar(self):
+        # The witness must derive the same path the parser derives for every
+        # line the parser accepts — two grammars for one defense means
+        # contradictory errors on a self-consistent bundle.
+        import validate_bundle
+        sha = "d" * 40
+        line = f" {sha} Vendor/Foo (old) Kit (v1.0)"
+        with mock.patch.object(us, "sh", return_value=(0, line, "")), \
+             mock.patch.object(us, "build_submodule_url_map", return_value={}):
+            comps = us.parse_submodules(pathlib.Path("/nonexistent"))
+        errors = validate_bundle.check_submodule_witness(
+            self._meta([line]), self._inv([c.name for c in comps]))
+        self.assertEqual(errors, [])
 
     def test_witness_runs_inside_validate_bundle(self):
         import validate_bundle

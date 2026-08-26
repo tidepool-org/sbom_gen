@@ -62,7 +62,12 @@ def _check_spdx_doc(doc: Dict[str, Any], label: str, errors: List[str]) -> None:
                 errors.append(f"{label}: package {pkg.get('name')!r} has unexpected purl {locator!r}")
 
 
-SUBMODULE_SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
+# EXACTLY the grammar parse_submodules uses (unified_sbom.py): the witness is
+# independent in its DATA PATH (raw lines vs parsed components), but the two
+# halves of the D-1 defense must agree on what a status line means, or a
+# self-consistent bundle produces contradictory errors. Accepts sha256-format
+# (64-hex) object ids as well.
+SUBMODULE_LINE_RE = re.compile(r"^([ +\-U])([0-9a-f]+)\s+(.+?)(?:\s+\((.*)\))?\s*$")
 
 
 def check_submodule_witness(metadata: Dict[str, Any], inventory: List[Dict[str, Any]]) -> List[str]:
@@ -80,14 +85,11 @@ def check_submodule_witness(metadata: Dict[str, Any], inventory: List[Dict[str, 
     for line in metadata.get("submodule_status") or []:
         if not line.strip():
             continue
-        body = line[1:] if line[:1] in " +-U" else line
-        fields = body.strip().split(None, 1)
-        if len(fields) != 2 or not SUBMODULE_SHA_RE.match(fields[0]):
+        m = SUBMODULE_LINE_RE.match(line)
+        if not m:
             errors.append(f"unrecognized submodule status line in metadata: {line!r}")
             continue
-        rest = fields[1]
-        path = rest.rsplit(" (", 1)[0] if rest.endswith(")") and " (" in rest else rest
-        raw_paths.add(path)
+        raw_paths.add(m.group(3))
     submodule_names = {c.get("name") for c in inventory if c.get("component_type") == "submodule"}
     excluded = set((metadata.get("dexcom") or {}).get("excluded_components") or [])
     for path in sorted(raw_paths - submodule_names - excluded):

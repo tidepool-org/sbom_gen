@@ -305,6 +305,11 @@ def parse_swiftpm(
             # Never skip silently: an unreadable lockfile would drop that
             # entire resolution set from the SBOM with no trace.
             raise RuntimeError(f"unreadable SwiftPM Package.resolved at {lock}: {exc}")
+        if not isinstance(data, dict):
+            raise RuntimeError(
+                f"unrecognized SwiftPM Package.resolved schema at {lock}: "
+                f"top-level JSON is {type(data).__name__}, expected an object"
+            )
         if "pins" in data:
             pins = data.get("pins") or []
         elif "object" in data:
@@ -313,6 +318,11 @@ def parse_swiftpm(
             raise RuntimeError(
                 f"unrecognized SwiftPM Package.resolved schema at {lock} "
                 f"(version={data.get('version')!r}): no pin container found"
+            )
+        if not isinstance(pins, list) or any(not isinstance(p, dict) for p in pins):
+            raise RuntimeError(
+                f"unrecognized SwiftPM Package.resolved schema at {lock}: "
+                "pin entries are not objects"
             )
         for pin in pins:
             identity = pin.get("identity") or pin.get("package") or "unknown"
@@ -354,13 +364,20 @@ def parse_carthage(root: pathlib.Path) -> List[Component]:
             line = raw.strip()
             if not line or line.startswith("#"):
                 continue
-            m = re.match(r'(github|git|binary)\s+"([^"]+)"(?:\s+"([^"]+)")?\s*$', line)
+            m = re.match(r'(github|git|binary)\s+"([^"]+)"(?:\s+"([^"]+)")?\s*(?:#.*)?$', line)
             if not m:
                 raise RuntimeError(
                     f"Cartfile.resolved line this parser does not understand in {lock}; "
                     f"refusing to emit an SBOM that would silently omit it: {raw!r}"
                 )
-            directive, ref, ver = m.group(1), m.group(2), m.group(3) or "unknown"
+            directive, ref, ver = m.group(1), m.group(2), m.group(3)
+            if not ver:
+                # A resolved file without a pin is not resolved; an @unknown
+                # purl would silently defeat every downstream advisory match.
+                raise RuntimeError(
+                    f"Cartfile.resolved directive without a pinned version in {lock}: "
+                    f"{ref!r} — refusing to emit an unmatchable component"
+                )
             if directive == "github":
                 key = (ref.lower(), ver, rel)
                 comps[key] = Component(
@@ -373,17 +390,18 @@ def parse_carthage(root: pathlib.Path) -> List[Component]:
                     purl=f"pkg:github/{ref}@{ver}",
                 )
             elif directive == "git":
-                name = ref.rstrip("/").rsplit("/", 1)[-1]
+                url = normalize_git_url(ref)
+                name = url.rstrip("/").rsplit("/", 1)[-1]
                 name = name[:-4] if name.endswith(".git") else name
-                key = (ref.lower(), ver, rel)
+                key = (url.lower(), ver, rel)
                 comps[key] = Component(
                     name=name,
                     component_type="carthage",
                     version=ver,
                     source=rel,
                     classification="third-party-source",
-                    download_location=ref,
-                    purl=git_ref_to_purl(ref, ver),
+                    download_location=url,
+                    purl=git_ref_to_purl(url, ver),
                     comment="Carthage git dependency.",
                 )
             else:  # binary
@@ -416,7 +434,8 @@ def parse_carthage(root: pathlib.Path) -> List[Component]:
                         version=ver,
                         source=rel,
                         classification="third-party-source",
-                        download_location=ref,
+                        # A bare filename is not a valid SPDX downloadLocation.
+                        download_location=ref if "://" in ref else "NOASSERTION",
                         comment="Carthage binary dependency spec.",
                     )
     return sorted(comps.values(), key=lambda c: (c.name.lower(), c.version))
@@ -434,7 +453,17 @@ def parse_release_targets(root: pathlib.Path, scheme_path: Optional[pathlib.Path
     if not scheme_path or not scheme_path.exists():
         return []
     import xml.etree.ElementTree as ET
-    tree = ET.parse(scheme_path)
+    head = scheme_path.read_text(errors="ignore")[:4096]
+    if "<!DOCTYPE" in head or "<!ENTITY" in head:
+        # Repo-controlled XML: refuse DTDs outright (XXE / entity-expansion
+        # vectors) instead of trusting parser defaults. Xcode never emits them.
+        raise RuntimeError(f"xcscheme at {scheme_path} declares a DTD/entity; refusing to parse")
+    try:
+        tree = ET.parse(scheme_path)
+    except ET.ParseError as exc:
+        # ParseError subclasses SyntaxError, which the fail-closed except
+        # tuple in main() would not catch — convert at the source.
+        raise RuntimeError(f"unparseable xcscheme at {scheme_path}: {exc}")
     xml_root = tree.getroot()
     comps: Dict[Tuple[str, str], Component] = {}
     for entry in xml_root.findall(".//BuildActionEntry"):
