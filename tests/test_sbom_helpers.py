@@ -1451,5 +1451,62 @@ class TestCommittedArtifacts(unittest.TestCase):
                 self._validate(path)
 
 
+class TestSubmoduleParsingCompleteness(unittest.TestCase):
+    """Regression cover for the first-submodule silent-drop defect (D-1).
+
+    `git submodule status` prefixes every line with a status column (' ', '+',
+    '-', 'U'). sh() used to .strip() the whole combined stdout, which removed
+    the leading space of the FIRST line only, so the anchored regex never
+    matched it and that submodule vanished from the SBOM with no error. In
+    Build 8811 this dropped Common/LoopKit.
+    """
+
+    def _repo_with_submodules(self, td, names):
+        def git(args, cwd):
+            subprocess.run(["git"] + args, cwd=cwd, check=True, capture_output=True)
+        for n in names:
+            sub = os.path.join(td, "src_" + n)
+            os.makedirs(sub)
+            git(["init", "-q"], sub)
+            git(["-c", "user.email=t@t", "-c", "user.name=t",
+                 "commit", "-q", "--allow-empty", "-m", "x"], sub)
+        parent = os.path.join(td, "parent")
+        os.makedirs(parent)
+        git(["init", "-q"], parent)
+        git(["-c", "user.email=t@t", "-c", "user.name=t",
+             "commit", "-q", "--allow-empty", "-m", "init"], parent)
+        for n in names:
+            git(["-c", "protocol.file.allow=always", "submodule", "add", "-q",
+                 os.path.join(td, "src_" + n), n], parent)
+        git(["-c", "user.email=t@t", "-c", "user.name=t",
+             "commit", "-q", "-m", "subs"], parent)
+        return pathlib.Path(parent)
+
+    def test_every_submodule_is_parsed_including_the_first(self):
+        names = ["aaa_first", "mmm_middle", "zzz_last"]
+        with tempfile.TemporaryDirectory() as td:
+            root = self._repo_with_submodules(td, names)
+            comps = us.parse_submodules(root)
+            self.assertEqual(sorted(c.name for c in comps), sorted(names))
+
+    def test_sh_preserves_leading_status_column(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._repo_with_submodules(td, ["aaa_first", "zzz_last"])
+            _, out, _ = us.sh(
+                ["git", "submodule", "status", "--recursive"], root)
+            first = out.splitlines()[0]
+            self.assertIn(first[0], " +-U",
+                          "first line lost its git status column: %r" % first)
+
+    def test_unparsable_status_line_raises_instead_of_silently_dropping(self):
+        with mock.patch.object(
+            us, "sh",
+            return_value=(0, " abc123 Common/Fine (abc123)\n<<garbage line>>", "")
+        ):
+            with self.assertRaises(RuntimeError) as ctx:
+                us.parse_submodules(pathlib.Path("."))
+            self.assertIn("garbage line", str(ctx.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

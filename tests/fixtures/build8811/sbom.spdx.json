@@ -3,13 +3,13 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "tidepool-loop-2.0-build-8811-manifest-sbom",
-  "documentNamespace": "https://sbom.tidepool.org/spdxdocs/tidepool-loop-2.0-build-8811-manifest-sbom-dc490f4fabfe-2a50b520",
+  "documentNamespace": "https://sbom.tidepool.org/spdxdocs/tidepool-loop-2.0-build-8811-manifest-sbom-dc490f4fabfe-a383391f",
   "creationInfo": {
     "creators": [
       "Tool: unified_sbom.py-v1.0",
       "Organization: Tidepool"
     ],
-    "created": "2026-08-25T23:02:59Z"
+    "created": "2026-08-26T15:55:35Z"
   },
   "documentComment": "Unified manifest SBOM with evidence bundle for Loop-adjacent projects.",
   "packages": [
@@ -52,7 +52,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopKit@0fcfc6f2d2f2fc4182779831089335a6917bb2cc"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (9d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold)."
     },
     {
       "name": "LoopKit",
@@ -71,7 +71,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopKit@29550a9cb20ec5e726c386ad1c9fddaa9e8a1a16"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (9d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold)."
     },
     {
       "name": "LoopKit",
@@ -90,7 +90,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopKit@899f958b50dd22014d97c4730e44266ad8135805"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (9d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold)."
     },
     {
       "name": "Nimble",
@@ -109,7 +109,7 @@
           "referenceLocator": "pkg:github/Quick/Nimble@v8.0.1"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-04 (112d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-04 (113d ago, within 365d threshold)."
     },
     {
       "name": "Quick",
@@ -128,7 +128,7 @@
           "referenceLocator": "pkg:github/Quick/Quick@v2.1.0"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-18 (99d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-18 (100d ago, within 365d threshold)."
     },
     {
       "name": "SwiftCheck",
@@ -147,7 +147,7 @@
           "referenceLocator": "pkg:github/typelift/SwiftCheck@0.12.0"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2022-04-03 (1605d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2022-04-03 (1606d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "TidepoolKit",
@@ -166,7 +166,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolKit@2a1858cf1040d8b01b6f7357551536417ad55b04"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (77d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (78d ago, within 365d threshold)."
     },
     {
       "name": "TidepoolKit",
@@ -185,7 +185,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolKit@2a1858cf1040d8b01b6f7357551536417ad55b04"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (77d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (78d ago, within 365d threshold)."
     },
     {
       "name": "TidepoolService",
@@ -204,7 +204,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolService@b7f1db423fef63cdade7902b261e63f177c9e86a"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-09-24 (335d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-09-24 (336d ago, within 365d threshold)."
     },
     {
       "name": "FirebaseAnalytics",
@@ -394,7 +394,7 @@
           "referenceLocator": "pkg:cocoapods/PromisesObjC"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-25 (0d ago, within 365d threshold).\nMapped from Firebase umbrella 8.9.1."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-26 (0d ago, within 365d threshold).\nMapped from Firebase umbrella 8.9.1."
     },
     {
       "name": "LoopKit",
@@ -577,6 +577,25 @@
       "comment": "support_level: unknown\nlifecycle_source: no_github_origin\nComponent not on GitHub and no lifecycle exception matched.\nDeclared archivable target product TidepoolSupportPlugin.loopplugin."
     },
     {
+      "name": "Common/LoopKit",
+      "SPDXID": "SPDXRef-submodule-338d740720",
+      "versionInfo": "023736e",
+      "supplier": "Organization: Tidepool",
+      "downloadLocation": "https://github.com/tidepool-org/LoopKit.git",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "description": "submodule | first-party-source | support-group:tidepool",
+      "summary": "Discovered from git submodule status --recursive",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tidepool-org/LoopKit@023736e2cdefdb0c5258795d573156968467a541"
+        }
+      ],
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+    },
+    {
       "name": "Common/TidepoolService",
       "SPDXID": "SPDXRef-submodule-d980bf72fa",
       "versionInfo": "heads/dev",
@@ -593,7 +612,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolService@c82dffbd769cac80a4d00c7c428bf15bdb70d28c"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-09-24 (335d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-09-24 (336d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Common/TrueTime",
@@ -612,7 +631,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TrueTime.swift@ccb177303ce91c080ab3ccef1ce818b66da6e411"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-16 (40d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-16 (41d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Common/TrueTime/External/xcconfigs",
@@ -650,7 +669,7 @@
           "referenceLocator": "pkg:github/LoopKit/Amplitude-iOS@9165657cde63747e918d00556dc86e2d5be3c0bf"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-23 (63d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-23 (64d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/AmplitudeService",
@@ -992,7 +1011,7 @@
           "referenceLocator": "pkg:github/tidepool-org/CryptoSwift@f74352ab2c5a619fde52f3372274cba76aedb6ea"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-10-11 (1049d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-10-11 (1050d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Tidepool/insulin-delivery-loop-plugin",
@@ -1011,7 +1030,7 @@
           "referenceLocator": "pkg:github/tidepool-org/insulin-delivery-loop-plugin@a2d124fd60b4cd336357f7ad09fe68f564c01a91"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (9d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Tidepool/TidepoolOnboarding",
@@ -1030,7 +1049,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolOnboarding@53af3865f1f2f6756c855df4ff14a63c7e32715c"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (9d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Tidepool/TidepoolSecurity",
@@ -1068,7 +1087,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolSupport@6743c893f2557e7452daea5534658fd1abdbe86a"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (9d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "bigint",
@@ -1087,7 +1106,7 @@
           "referenceLocator": "pkg:github/attaswift/BigInt@e07e00fa1fd435143a2dcf8b7eec9a7710b2fdfe"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-19 (5d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-19 (6d ago, within 365d threshold)."
     },
     {
       "name": "bluetoothcommonkit",
@@ -1106,7 +1125,7 @@
           "referenceLocator": "pkg:github/tidepool-org/BluetoothCommonKit@d76841763ad297f8763e1244831365a97f45ccaf"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-13 (12d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-13 (13d ago, within 365d threshold)."
     },
     {
       "name": "cryptoswift",
@@ -1125,7 +1144,7 @@
           "referenceLocator": "pkg:github/krzyzanowskim/CryptoSwift@e45a26384239e028ec87fbcc788f513b67e10d8f"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-19 (6d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-19 (7d ago, within 365d threshold)."
     },
     {
       "name": "float16",
@@ -1164,7 +1183,7 @@
           "referenceLocator": "pkg:github/tidepool-org/InsulinDeliveryServiceKit@92b43261d012ff11ef4a49bd5a89ca4991e0e0c5"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-24 (32d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-24 (33d ago, within 365d threshold)."
     },
     {
       "name": "loopalgorithm",
@@ -1221,7 +1240,7 @@
           "referenceLocator": "pkg:github/outfoxx/PotentCodables@acfa8ee4108255c3f60ecfe11df75f70784a17da"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2025-08-12 (378d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2025-08-12 (379d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "regex",
@@ -1240,7 +1259,7 @@
           "referenceLocator": "pkg:github/sharplet/Regex@76c2b73d4281d77fc3118391877efd1bf972f515"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2021-04-13 (1960d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2021-04-13 (1961d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "shield",
@@ -1259,7 +1278,7 @@
           "referenceLocator": "pkg:github/outfoxx/shield@7d19bf67a55985217a5db9393d99631b5c5ff362"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-01-27 (941d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-01-27 (942d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "swift-algorithms",
@@ -1278,7 +1297,7 @@
           "referenceLocator": "pkg:github/apple/swift-algorithms@87e50f483c54e6efd60e885f7f5aa946cee68023"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-22 (33d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-22 (34d ago, within 365d threshold)."
     },
     {
       "name": "swift-collections",
@@ -1316,7 +1335,7 @@
           "referenceLocator": "pkg:github/apple/swift-numerics@e0ec0f5f3af6f3e4d5e7a19d2af26b481acb6ba8"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-01-29 (208d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-01-29 (209d ago, within 365d threshold)."
     },
     {
       "name": "swiftcharts",
@@ -1335,7 +1354,7 @@
           "referenceLocator": "pkg:github/ivanschuetz/SwiftCharts@c354c1945bb35a1f01b665b22474f6db28cba4a2"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-09 (1204d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-09 (1205d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "tidepoolkit",
@@ -1354,7 +1373,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolKit@4f4747ff647d836c5a27cc1b9c275e5717901e83"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (77d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (78d ago, within 365d threshold)."
     },
     {
       "name": "zipfoundation",
@@ -1373,7 +1392,7 @@
           "referenceLocator": "pkg:github/LoopKit/ZIPFoundation@c67b7509ec82ee2b4b0ab3f97742b94ed9692494"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-09-25 (1065d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-09-25 (1066d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     }
   ],
   "relationships": [
@@ -1555,6 +1574,11 @@
     {
       "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
       "relatedSpdxElement": "SPDXRef-loopplugin-d479d4a7e7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Tidepool-Loop-2.0-Build-8811-f6ca769a96",
+      "relatedSpdxElement": "SPDXRef-submodule-338d740720",
       "relationshipType": "DEPENDS_ON"
     },
     {

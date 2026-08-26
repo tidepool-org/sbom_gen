@@ -4,6 +4,27 @@ All notable changes to this repository are documented here. The format is inspir
 
 ## [Unreleased]
 
+### Fixed (2026-08-26)
+
+- **Silent first-submodule drop** (`unified_sbom.py`, D-1): `sh()` returned
+  `p.stdout.strip()`, which removed the leading status column that
+  `git submodule status` writes on the **first** line of its combined output
+  (a space for an in-sync submodule). The anchored regex in `parse_submodules`
+  therefore never matched line 1 and that component vanished from the SBOM with
+  no error, no warning, and no metadata trace. Bundle self-validation could not
+  catch it because every counter is derived from the already-truncated list.
+  In Build 8811 this dropped `Common/LoopKit` — the core dosing library —
+  making the filed component count 77 when it should have been 78.
+  `sh()` now rstrips newlines only, and `parse_submodules` raises rather than
+  skipping any status line it cannot parse. Three regression tests added
+  (`TestSubmoduleParsingCompleteness`), revert-verified against the old code.
+  Build 8811 evidence regenerated from a fresh `build-2.0.0-8811` checkout
+  (`dc490f4fabfe`): 78 components, package-set diff vs the prior run is exactly
+  `+Common/LoopKit@023736e`, pyspdxtools PASS ×4, bundle self-validation PASS.
+  Tracked fixture, KVA-1001 docx (total 78; 27 git submodule; 27
+  first-party-source), and CVE-AUDIT.md updated to match; Common/LoopKit is
+  first-party-source, so the 51-component third-party audit set is unchanged
+  (coverage-miss triage list grows 55 → 56 pending first-party review).
 ### Added (2026-08-25)
 
 - **Bundle self-validation in the generation lifecycle** (`validate_bundle.py`): every `unified_sbom.py` run validates its own output before reporting success (exit 4 on inconsistency) — counts sum across inventory/metadata/SPDX, SwiftPM scope integrity, Dexcom exclusions actually absent, clean unique namespace URIs, supplier/purl policy, per-group partition totals, coverage summary consistency. Also runnable standalone: `python3 validate_bundle.py --bundle-dir <dir>`.

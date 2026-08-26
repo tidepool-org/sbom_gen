@@ -86,9 +86,16 @@ class Component:
 
 
 def sh(cmd: Sequence[str], cwd: pathlib.Path) -> Tuple[int, str, str]:
+    """Run *cmd* and return (returncode, stdout, stderr).
+
+    stdout is rstripped of newlines ONLY. A full .strip() would eat the leading
+    status column that `git submodule status` puts on its first line (the
+    combined output starts with a space for an in-sync submodule), which
+    silently dropped the first submodule from every SBOM.
+    """
     try:
         p = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, check=False)
-        return p.returncode, p.stdout.strip(), p.stderr.strip()
+        return p.returncode, p.stdout.rstrip("\n"), p.stderr.strip()
     except FileNotFoundError as exc:
         return 127, "", str(exc)
 
@@ -215,9 +222,15 @@ def parse_submodules(root: pathlib.Path) -> List[Component]:
         raise RuntimeError(f"git submodule status failed: {err or out or '(no output)'}")
     url_map = build_submodule_url_map(root)
     comps: List[Component] = []
+    unparsed: List[str] = []
     for line in out.splitlines():
+        if not line.strip():
+            continue
         m = re.match(r"^([ +\-U])([0-9a-f]+)\s+(\S+)(?:\s+\((.*)\))?\s*$", line)
         if not m:
+            # Never skip silently: an unrecognised status line means a component
+            # would vanish from the SBOM with no trace in any artifact.
+            unparsed.append(line)
             continue
         sha, path, desc = m.group(2), m.group(3), m.group(4) or ""
         url = normalize_git_url(url_map.get(path, ""))
@@ -232,6 +245,12 @@ def parse_submodules(root: pathlib.Path) -> List[Component]:
                 purl=git_ref_to_purl(url, sha) if url else None,
                 comment="Pinned recursive submodule discovered from checkout.",
             )
+        )
+    if unparsed:
+        raise RuntimeError(
+            "git submodule status produced line(s) this parser does not understand; "
+            "refusing to emit an SBOM that would silently omit them:\n  "
+            + "\n  ".join(repr(u) for u in unparsed)
         )
     return sorted(comps, key=lambda c: (c.name, c.version))
 
