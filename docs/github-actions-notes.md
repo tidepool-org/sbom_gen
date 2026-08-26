@@ -59,3 +59,51 @@ bundles.
 - Both the reusable workflow and the composite action reject unimplemented
   analyzers instead of silently running the iOS analyzer.
 - Workflow YAML parses; actionlint passes (with the documented suppression).
+
+## Known gaps (from the 2026-08-26 review round 4 — image-publish mechanism)
+
+Fifteen verified findings against `publish-image.yml` and its consumers,
+surfaced while reviewing the `requirements.txt` trigger fix (8d069c4). All
+deferred here per the standing automation descope; ranked roughly by blast
+radius. None affect locally generated evidence bundles.
+
+6. **Dockerfile COPY list and the `*.py` trigger are unsynced mirrors** — a
+   new root module publishes an image that lacks it (already shipped twice:
+   lifecycle.py, validate_bundle.py). Fix: `COPY *.py ./`.
+7. **Nothing is pinned**: `openpyxl>=3.1` (no lockfile), floating
+   `python:3.12-slim`, unversioned apt. Same commit can rebuild differently;
+   `workflow_dispatch` reruns overwrite `sha-<short>` tags with different
+   content — breaks provenance claims. Pin and/or add a lock.
+8. **No pull_request build or test run** — a broken `pip install` is first
+   discovered post-merge; failure leaves consumers silently on stale
+   `:latest`.
+9. **`latest=auto` flavor**: a release published from a non-main tag moves
+   `:latest` (the `enable={{is_default_branch}}` guard only governs the
+   branch tag). Fix: `flavor: latest=false` or branch-containment check.
+10. **No `concurrency:` group** — overlapping pushes race `:latest`; the
+    older build can win (dashboard.yml already models the fix).
+11. **Pinned `normalize.py` vs floating image schema drift** silently zeroes
+    dashboard coverage numbers (isinstance-guarded `.get()` defaults).
+12. **No scheduled rebuild** — base/apt CVE fixes never reach `:latest`
+    unless a tracked file changes, while the Monday cron consumes it.
+13. **Paths allowlist fails open** for sources under subdirectories (`*`
+    does not cross `/`). Consider inverting to `paths-ignore`.
+14. **Bare `git tag v1 && git push --tags` publishes nothing** (no `tags:`
+    filter; only a Release fires it) — a `:v1` pin would 404. Interacts with
+    gap #4 above.
+15. **Actions pinned by mutable major tags** in the one workflow holding
+    `packages: write` for all consumers — SHA-pin `uses:` entries.
+16. **`:latest` default in sbom.yml/action.yml = instant unreviewed rollout**
+    to every caller on any filtered push (raises the urgency of gap #5).
+17. **Publisher target is dynamic, consumers hardcoded** — a rename/fork
+    splits publisher and consumers onto different GHCR packages silently.
+18. **No buildx**: cold builds every trigger, no provenance/SBOM
+    attestations on the image, and cache/platform upgrades hard-fail until
+    `docker/setup-buildx-action` is added.
+19. **No `.dockerignore`**: CI context includes `.git` (checkout token in
+    `.git/config`); local builds stream a multi-GB context. Allowlist form
+    pins it to ~600 KB.
+20. **The image cannot run `lifecycle_export.py`** through any documented
+    path (entrypoint execs the SBOM pipeline unconditionally), yet openpyxl
+    is the sole requirements.txt entry — expose a subcommand or document the
+    `--entrypoint` override.
