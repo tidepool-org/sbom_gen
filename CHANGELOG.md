@@ -25,6 +25,13 @@ All notable changes to this repository are documented here. The format is inspir
   first-party-source), and CVE-AUDIT.md updated to match; Common/LoopKit is
   first-party-source, so the 51-component third-party audit set is unchanged
   (coverage-miss triage list grows 55 → 56 pending first-party review).
+- **`lifecycle_export.py`** (new): builds the FDA §V.A.4.b lifecycle mapping
+  workbook (level of support + end-of-support date per component) with its row
+  set pinned 1:1 to a *submitted* SPDX document, so the spreadsheet cannot
+  drift from what was filed. Values are pre-filled only from a documented
+  evidence source; no EOS date is inferred. Emits a reconciliation sheet
+  listing components the KVA discusses that have no row in the submitted SBOM.
+
 ### Added (2026-08-25)
 
 - **Bundle self-validation in the generation lifecycle** (`validate_bundle.py`): every `unified_sbom.py` run validates its own output before reporting success (exit 4 on inconsistency) — counts sum across inventory/metadata/SPDX, SwiftPM scope integrity, Dexcom exclusions actually absent, clean unique namespace URIs, supplier/purl policy, per-group partition totals, coverage summary consistency. Also runnable standalone: `python3 validate_bundle.py --bundle-dir <dir>`.
