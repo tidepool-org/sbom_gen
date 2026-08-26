@@ -226,7 +226,10 @@ def parse_submodules(root: pathlib.Path) -> List[Component]:
     for line in out.splitlines():
         if not line.strip():
             continue
-        m = re.match(r"^([ +\-U])([0-9a-f]+)\s+(\S+)(?:\s+\((.*)\))?\s*$", line)
+        # Path is (.+?) not (\S+): submodule paths may legally contain spaces
+        # and git does not quote them in `submodule status` output. The
+        # trailing "(describe)" group stays anchored at end-of-line.
+        m = re.match(r"^([ +\-U])([0-9a-f]+)\s+(.+?)(?:\s+\((.*)\))?\s*$", line)
         if not m:
             # Never skip silently: an unrecognised status line means a component
             # would vanish from the SBOM with no trace in any artifact.
@@ -298,9 +301,19 @@ def parse_swiftpm(
     for lock in locks:
         try:
             data = json.loads(lock.read_text())
-        except Exception:
-            continue
-        pins = data.get("pins") or data.get("object", {}).get("pins") or []
+        except Exception as exc:
+            # Never skip silently: an unreadable lockfile would drop that
+            # entire resolution set from the SBOM with no trace.
+            raise RuntimeError(f"unreadable SwiftPM Package.resolved at {lock}: {exc}")
+        if "pins" in data:
+            pins = data.get("pins") or []
+        elif "object" in data:
+            pins = (data.get("object") or {}).get("pins") or []
+        else:
+            raise RuntimeError(
+                f"unrecognized SwiftPM Package.resolved schema at {lock} "
+                f"(version={data.get('version')!r}): no pin container found"
+            )
         for pin in pins:
             identity = pin.get("identity") or pin.get("package") or "unknown"
             if should_exclude_swiftpm_identity(identity, include_test_deps):
@@ -324,42 +337,88 @@ def parse_swiftpm(
     return sorted(comps.values(), key=lambda c: (c.name.lower(), c.version))
 
 
+FIREBASE_UMBRELLA_JSONS = {"FirebaseAnalyticsBinary.json", "FirebaseCrashlyticsBinary.json"}
+
+
 def parse_carthage(root: pathlib.Path) -> List[Component]:
+    """Parse every Cartfile.resolved directive into components.
+
+    Fail-closed like parse_submodules: every non-blank, non-comment line must
+    be a directive this parser understands (github/git/binary), or the run
+    aborts — a silently skipped line is a component missing from the SBOM.
+    """
     comps: Dict[Tuple[str, str, str], Component] = {}
     for lock in discover_files(root, "Cartfile.resolved"):
-        text = lock.read_text()
-        for line in text.splitlines():
-            line = line.strip()
-            m = re.match(r'github\s+"([^"]+)"\s+"([^"]+)"', line)
-            if not m:
+        rel = str(lock.relative_to(root))
+        for raw in lock.read_text().splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#"):
                 continue
-            repo_name, rev = m.group(1), m.group(2)
-            url = f"https://github.com/{repo_name}.git"
-            key = (repo_name.lower(), rev, str(lock.relative_to(root)))
-            comps[key] = Component(
-                name=repo_name.split("/")[-1],
-                component_type="carthage",
-                version=rev,
-                source=str(lock.relative_to(root)),
-                classification="third-party-source",
-                download_location=url,
-                purl=f"pkg:github/{repo_name}@{rev}",
-            )
-        fm = re.search(r'FirebaseCrashlyticsBinary\.json"\s+"([^"]+)"', text)
-        if fm:
-            umb = fm.group(1)
-            for comp_name, comp_ver, purl in FIREBASE_UMBRELLA_MAPS.get(umb, []):
-                key = (comp_name.lower(), comp_ver, f"{lock.relative_to(root)}:firebase-map")
-                comps[key] = Component(
-                    name=comp_name,
-                    component_type="carthage-firebase-component",
-                    version=comp_ver,
-                    source=str(lock.relative_to(root)),
-                    classification="third-party-source",
-                    download_location="https://github.com/firebase/firebase-ios-sdk",
-                    purl=purl,
-                    comment=f"Mapped from Firebase umbrella {umb}.",
+            m = re.match(r'(github|git|binary)\s+"([^"]+)"(?:\s+"([^"]+)")?\s*$', line)
+            if not m:
+                raise RuntimeError(
+                    f"Cartfile.resolved line this parser does not understand in {lock}; "
+                    f"refusing to emit an SBOM that would silently omit it: {raw!r}"
                 )
+            directive, ref, ver = m.group(1), m.group(2), m.group(3) or "unknown"
+            if directive == "github":
+                key = (ref.lower(), ver, rel)
+                comps[key] = Component(
+                    name=ref.split("/")[-1],
+                    component_type="carthage",
+                    version=ver,
+                    source=rel,
+                    classification="third-party-source",
+                    download_location=f"https://github.com/{ref}.git",
+                    purl=f"pkg:github/{ref}@{ver}",
+                )
+            elif directive == "git":
+                name = ref.rstrip("/").rsplit("/", 1)[-1]
+                name = name[:-4] if name.endswith(".git") else name
+                key = (ref.lower(), ver, rel)
+                comps[key] = Component(
+                    name=name,
+                    component_type="carthage",
+                    version=ver,
+                    source=rel,
+                    classification="third-party-source",
+                    download_location=ref,
+                    purl=git_ref_to_purl(ref, ver),
+                    comment="Carthage git dependency.",
+                )
+            else:  # binary
+                spec = ref.rsplit("/", 1)[-1]
+                if spec in FIREBASE_UMBRELLA_JSONS:
+                    if ver not in FIREBASE_UMBRELLA_MAPS:
+                        raise RuntimeError(
+                            f"Firebase umbrella {spec} pinned at {ver!r} in {lock} has no "
+                            "entry in FIREBASE_UMBRELLA_MAPS; refusing to emit an SBOM "
+                            "with unexpanded umbrella components — update the map"
+                        )
+                    for comp_name, comp_ver, purl in FIREBASE_UMBRELLA_MAPS[ver]:
+                        key = (comp_name.lower(), comp_ver, f"{rel}:firebase-map")
+                        comps[key] = Component(
+                            name=comp_name,
+                            component_type="carthage-firebase-component",
+                            version=comp_ver,
+                            source=rel,
+                            classification="third-party-source",
+                            download_location="https://github.com/firebase/firebase-ios-sdk",
+                            purl=purl,
+                            comment=f"Mapped from Firebase umbrella {ver}.",
+                        )
+                else:
+                    name = spec[:-5] if spec.endswith(".json") else spec
+                    key = (ref.lower(), ver, rel)
+                    comps[key] = Component(
+                        name=name,
+                        component_type="carthage",
+                        version=ver,
+                        source=rel,
+                        classification="third-party-source",
+                        download_location=ref,
+                        comment="Carthage binary dependency spec.",
+                    )
     return sorted(comps.values(), key=lambda c: (c.name.lower(), c.version))
 
 
@@ -652,17 +711,20 @@ def main() -> int:
     explicit_locks = (
         [(src / p).resolve() for p in args.swiftpm_lockfiles] if args.swiftpm_lockfiles else None
     )
+    # Fail-closed parsers raise RuntimeError on any input they cannot fully
+    # account for; surface that as the structured error convention (exit 2)
+    # rather than a bare traceback, and distinctly from coverage-miss exit 1.
     try:
         swiftpm = parse_swiftpm(
             src, include_test_deps=args.include_test_deps, lockfiles=explicit_locks
         )
-    except (FileNotFoundError, ValueError) as exc:
+        carthage = parse_carthage(src)
+        submodules = parse_submodules(src)
+        scheme = find_release_scheme(src, args.scheme_path)
+        release_targets = parse_release_targets(src, scheme)
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    carthage = parse_carthage(src)
-    submodules = parse_submodules(src)
-    scheme = find_release_scheme(src, args.scheme_path)
-    release_targets = parse_release_targets(src, scheme)
 
     all_components = sorted(swiftpm + carthage + submodules + release_targets, key=lambda c: (c.component_type, c.name.lower(), c.version))
     all_components, dexcom_excluded = filter_dexcom(all_components, include_dexcom=args.include_dexcom)

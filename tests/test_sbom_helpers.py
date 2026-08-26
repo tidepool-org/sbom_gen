@@ -1107,6 +1107,20 @@ class TestLifecycle(unittest.TestCase):
         self.assertEqual(rec.support_level, "unknown")
         self.assertEqual(rec.source, "lookup_unavailable")
 
+    def test_classify_comments_are_deterministic_for_a_given_push_date(self):
+        # Comments land in SPDX package comments; wall-clock-relative text
+        # ("30d ago") rewrites the whole tracked fixture every day and buries
+        # real changes in day-counter churn. Only absolute dates are allowed.
+        recent = (self.NOW - dt.timedelta(days=30)).isoformat()
+        old = (self.NOW - dt.timedelta(days=500)).isoformat()
+        for rec in (
+            lc.classify(repo_meta={"pushed_at": recent}, staleness_days=None, now=self.NOW),
+            lc.classify(repo_meta={"pushed_at": old}, staleness_days=None, now=self.NOW),
+            lc.classify(repo_meta={"pushed_at": old}, staleness_days=365, now=self.NOW),
+        ):
+            self.assertNotRegex(rec.comment, r"\d+d ago",
+                                f"relative day count in comment: {rec.comment!r}")
+
     def test_classify_missing_pushed_at_is_unknown(self):
         rec = lc.classify(repo_meta={"name": "x"}, staleness_days=None, now=self.NOW)
         self.assertEqual(rec.support_level, "unknown")
@@ -1499,13 +1513,217 @@ class TestSubmoduleParsingCompleteness(unittest.TestCase):
                           "first line lost its git status column: %r" % first)
 
     def test_unparsable_status_line_raises_instead_of_silently_dropping(self):
+        # build_submodule_url_map is mocked too: it os.walks the root for
+        # .gitmodules, and this unit test must not scan the real filesystem.
         with mock.patch.object(
             us, "sh",
             return_value=(0, " abc123 Common/Fine (abc123)\n<<garbage line>>", "")
-        ):
+        ), mock.patch.object(us, "build_submodule_url_map", return_value={}):
             with self.assertRaises(RuntimeError) as ctx:
                 us.parse_submodules(pathlib.Path("."))
             self.assertIn("garbage line", str(ctx.exception))
+
+
+class TestParserFailClosed(unittest.TestCase):
+    """No pipeline parser may silently drop input (the D-1 defect class).
+
+    parse_submodules gained fail-closed semantics with the D-1 fix; these
+    tests extend the same invariant to sibling parsers and pin the structured
+    failure surface (error: + exit 2, distinct from coverage-miss exit 1).
+    """
+
+    def test_submodule_path_with_space_is_parsed(self):
+        sha = "a" * 40
+        with mock.patch.object(
+            us, "sh", return_value=(0, f" {sha} Common/My Kit (v1.0)", "")
+        ), mock.patch.object(us, "build_submodule_url_map", return_value={}):
+            comps = us.parse_submodules(pathlib.Path("/nonexistent"))
+        self.assertEqual([c.name for c in comps], ["Common/My Kit"])
+
+    def test_main_exits_2_when_a_parser_aborts(self):
+        with tempfile.TemporaryDirectory() as td:
+            subprocess.run(["git", "init"], cwd=td, check=True, capture_output=True)
+            outd = os.path.join(td, "out")
+            argv = ["unified_sbom.py", "--source", td, "--output-dir", outd,
+                    "--no-coverage-check", "--no-lifecycle-check"]
+            stderr = io.StringIO()
+            with mock.patch.object(sys, "argv", argv), \
+                 mock.patch.object(us, "parse_submodules",
+                                   side_effect=RuntimeError("boom-status-line")), \
+                 contextlib.redirect_stdout(io.StringIO()), \
+                 contextlib.redirect_stderr(stderr):
+                rc = us.main()
+            self.assertEqual(rc, 2)
+            self.assertIn("error:", stderr.getvalue())
+            self.assertIn("boom-status-line", stderr.getvalue())
+
+    def test_malformed_swiftpm_lockfile_raises(self):
+        with tempfile.TemporaryDirectory() as td:
+            pathlib.Path(td, "Package.resolved").write_text("{this is not json")
+            with self.assertRaises(RuntimeError) as ctx:
+                us.parse_swiftpm(pathlib.Path(td), include_test_deps=False)
+            self.assertIn("Package.resolved", str(ctx.exception))
+
+    def test_unrecognized_swiftpm_schema_raises(self):
+        with tempfile.TemporaryDirectory() as td:
+            pathlib.Path(td, "Package.resolved").write_text(
+                json.dumps({"version": 99, "entries": []})
+            )
+            with self.assertRaises(RuntimeError) as ctx:
+                us.parse_swiftpm(pathlib.Path(td), include_test_deps=False)
+            self.assertIn("Package.resolved", str(ctx.exception))
+
+    def _carthage_root(self, td, text):
+        pathlib.Path(td, "Cartfile.resolved").write_text(text)
+        return pathlib.Path(td)
+
+    def test_carthage_git_directive_is_a_component(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._carthage_root(
+                td, 'git "https://example.com/repos/mylib.git" "abc1234"\n')
+            comps = us.parse_carthage(root)
+        self.assertEqual(len(comps), 1)
+        self.assertEqual(comps[0].name, "mylib")
+        self.assertEqual(comps[0].version, "abc1234")
+        self.assertEqual(comps[0].component_type, "carthage")
+
+    def test_carthage_unknown_binary_spec_is_a_component(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._carthage_root(
+                td, 'binary "https://example.com/specs/MyBinary.json" "1.2.3"\n')
+            comps = us.parse_carthage(root)
+        self.assertEqual(len(comps), 1)
+        self.assertEqual(comps[0].name, "MyBinary")
+        self.assertEqual(comps[0].version, "1.2.3")
+
+    def test_carthage_firebase_umbrella_unknown_version_raises(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._carthage_root(
+                td,
+                'binary "https://dl.google.com/dl/firebase/ios/carthage/'
+                'FirebaseCrashlyticsBinary.json" "9.9.9"\n')
+            with self.assertRaises(RuntimeError) as ctx:
+                us.parse_carthage(root)
+            self.assertIn("9.9.9", str(ctx.exception))
+
+    def test_carthage_unrecognized_line_raises(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._carthage_root(
+                td, 'github "org/fine" "1.0.0"\ncarthage "wat"\n')
+            with self.assertRaises(RuntimeError) as ctx:
+                us.parse_carthage(root)
+            self.assertIn("wat", str(ctx.exception))
+
+    def test_carthage_blank_and_comment_lines_are_fine(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._carthage_root(
+                td, '# resolved by carthage\n\ngithub "org/fine" "1.0.0"\n')
+            comps = us.parse_carthage(root)
+        self.assertEqual([c.name for c in comps], ["fine"])
+
+    def test_carthage_both_firebase_umbrella_lines_dedupe(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._carthage_root(
+                td,
+                'binary "https://dl.google.com/dl/firebase/ios/carthage/'
+                'FirebaseAnalyticsBinary.json" "8.9.1"\n'
+                'binary "https://dl.google.com/dl/firebase/ios/carthage/'
+                'FirebaseCrashlyticsBinary.json" "8.9.1"\n')
+            comps = us.parse_carthage(root)
+        firebase = [c for c in comps if c.component_type == "carthage-firebase-component"]
+        self.assertEqual(len(firebase), len(us.FIREBASE_UMBRELLA_MAPS["8.9.1"]))
+        self.assertEqual(len(firebase), len({c.name for c in firebase}))
+
+
+class TestSubmoduleWitness(unittest.TestCase):
+    """validate_bundle must cross-check the raw `git submodule status` lines
+    (an independent witness stored in generation-metadata.json) against the
+    emitted submodule components — the check that would have caught D-1."""
+
+    SHA = "b" * 40
+
+    def _meta(self, lines, excluded=()):
+        return {"submodule_status": list(lines),
+                "dexcom": {"included": False,
+                           "excluded_components": list(excluded)}}
+
+    def _inv(self, names):
+        return [{"name": n, "component_type": "submodule"} for n in names]
+
+    def test_unaccounted_raw_line_is_reported(self):
+        import validate_bundle
+        errors = validate_bundle.check_submodule_witness(
+            self._meta([f" {self.SHA} Common/LoopKit (023736e)"]), self._inv([]))
+        self.assertTrue(any("Common/LoopKit" in e for e in errors), errors)
+
+    def test_matching_component_satisfies_witness(self):
+        import validate_bundle
+        errors = validate_bundle.check_submodule_witness(
+            self._meta([f" {self.SHA} Common/LoopKit (023736e)"]),
+            self._inv(["Common/LoopKit"]))
+        self.assertEqual(errors, [])
+
+    def test_recorded_exclusion_satisfies_witness(self):
+        import validate_bundle
+        errors = validate_bundle.check_submodule_witness(
+            self._meta([f"-{self.SHA} Tidepool/dexcom-icgm-loop-plugin"],
+                       excluded=["Tidepool/dexcom-icgm-loop-plugin"]),
+            self._inv([]))
+        self.assertEqual(errors, [])
+
+    def test_inventory_submodule_missing_from_raw_is_reported(self):
+        import validate_bundle
+        errors = validate_bundle.check_submodule_witness(
+            self._meta([]), self._inv(["Ghost/Submodule"]))
+        self.assertTrue(any("Ghost/Submodule" in e for e in errors), errors)
+
+    def test_space_in_path_witnessed(self):
+        import validate_bundle
+        errors = validate_bundle.check_submodule_witness(
+            self._meta([f" {self.SHA} Common/My Kit (v1.0)"]),
+            self._inv(["Common/My Kit"]))
+        self.assertEqual(errors, [])
+
+    def test_malformed_raw_line_is_reported(self):
+        import validate_bundle
+        errors = validate_bundle.check_submodule_witness(
+            self._meta(["fatal: not a git repository"]), self._inv([]))
+        self.assertTrue(any("status line" in e for e in errors), errors)
+
+    def test_witness_runs_inside_validate_bundle(self):
+        import validate_bundle
+        with tempfile.TemporaryDirectory() as td:
+            outd = TestBundleValidation._generate(TestBundleValidation(
+                "test_valid_bundle_has_no_errors"), td)
+            meta_path = os.path.join(outd, "generation-metadata.json")
+            with open(meta_path) as f:
+                meta = json.load(f)
+            meta["submodule_status"] = [f" {'c' * 40} Ghost/Sub (v1)"]
+            with open(meta_path, "w") as f:
+                json.dump(meta, f)
+            errors = validate_bundle.validate_bundle(pathlib.Path(outd))
+            self.assertTrue(any("Ghost/Sub" in e for e in errors), errors)
+
+
+class TestTrackedFixtureCompleteness(unittest.TestCase):
+    """Pin the Build 8811 fixture's completeness invariant. A regenerated or
+    hand-edited fixture that loses a component must fail the suite (the D-1
+    regression shipped exactly because nothing pinned this)."""
+
+    FIXTURE = os.path.join(ROOT, "tests", "fixtures", "build8811", "sbom.spdx.json")
+    EXPECTED_PACKAGES = 79  # 1 root + 78 components
+    RECOVERED = "Common/LoopKit"
+    RECOVERED_VERSION = "023736e"
+
+    def test_fixture_pins_component_set(self):
+        with open(self.FIXTURE) as f:
+            doc = json.load(f)
+        packages = doc["packages"]
+        self.assertEqual(len(packages), self.EXPECTED_PACKAGES)
+        loopkit = [p for p in packages if p["name"] == self.RECOVERED]
+        self.assertEqual(len(loopkit), 1,
+                         f"{self.RECOVERED} missing from tracked fixture")
+        self.assertEqual(loopkit[0].get("versionInfo"), self.RECOVERED_VERSION)
 
 
 if __name__ == "__main__":

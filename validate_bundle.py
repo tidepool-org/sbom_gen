@@ -62,6 +62,46 @@ def _check_spdx_doc(doc: Dict[str, Any], label: str, errors: List[str]) -> None:
                 errors.append(f"{label}: package {pkg.get('name')!r} has unexpected purl {locator!r}")
 
 
+SUBMODULE_SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
+
+
+def check_submodule_witness(metadata: Dict[str, Any], inventory: List[Dict[str, Any]]) -> List[str]:
+    """Cross-check raw `git submodule status` lines against emitted components.
+
+    The raw lines in generation-metadata.json come from an independent
+    subprocess call that never flows through parse_submodules, so they witness
+    what git actually reported. Every raw path must be accounted for — as a
+    submodule component or a recorded Dexcom exclusion — and every inventory
+    submodule must have a raw line. Counters derived from the parsed list
+    cannot catch a parser drop (D-1); this comparison can.
+    """
+    errors: List[str] = []
+    raw_paths = set()
+    for line in metadata.get("submodule_status") or []:
+        if not line.strip():
+            continue
+        body = line[1:] if line[:1] in " +-U" else line
+        fields = body.strip().split(None, 1)
+        if len(fields) != 2 or not SUBMODULE_SHA_RE.match(fields[0]):
+            errors.append(f"unrecognized submodule status line in metadata: {line!r}")
+            continue
+        rest = fields[1]
+        path = rest.rsplit(" (", 1)[0] if rest.endswith(")") and " (" in rest else rest
+        raw_paths.add(path)
+    submodule_names = {c.get("name") for c in inventory if c.get("component_type") == "submodule"}
+    excluded = set((metadata.get("dexcom") or {}).get("excluded_components") or [])
+    for path in sorted(raw_paths - submodule_names - excluded):
+        errors.append(
+            f"submodule witness: raw status line for {path!r} has no inventory "
+            "component and no recorded exclusion"
+        )
+    for name in sorted(submodule_names - raw_paths):
+        errors.append(
+            f"submodule witness: inventory submodule {name!r} has no raw status line"
+        )
+    return errors
+
+
 def validate_bundle(bundle_dir: pathlib.Path) -> List[str]:
     """Return a list of consistency errors (empty when the bundle is sound)."""
     errors: List[str] = []
@@ -110,6 +150,8 @@ def validate_bundle(bundle_dir: pathlib.Path) -> List[str]:
                 f"{comp.get('name')!r} sourced from {comp.get('source')!r}, "
                 f"not in metadata swiftpm_lockfiles {sorted(used_lockfiles)}"
             )
+
+    errors.extend(check_submodule_witness(metadata, inventory))
 
     # Dexcom exclusions recorded in metadata must actually be absent.
     dexcom = metadata.get("dexcom") or {}

@@ -226,7 +226,7 @@ def classify(
         return LifecycleRecord(
             support_level="actively maintained",
             end_of_support_date=None,
-            comment=f"pushed_at={_date_only(pushed_at)} ({age}d ago, within {active_cutoff}d threshold).",
+            comment=f"pushed_at={_date_only(pushed_at)}, within {active_cutoff}d activity threshold.",
             source="gh_api_recent_push",
         )
 
@@ -234,7 +234,7 @@ def classify(
         return LifecycleRecord(
             support_level="no longer maintained",
             end_of_support_date=None,
-            comment=f"Heuristic: pushed_at={_date_only(pushed_at)} ({age}d ago) exceeds "
+            comment=f"Heuristic: pushed_at={_date_only(pushed_at)} exceeds "
                     f"--lifecycle-staleness-days={staleness_days}.",
             source="heuristic_staleness",
         )
@@ -242,7 +242,7 @@ def classify(
     return LifecycleRecord(
         support_level="unknown",
         end_of_support_date=None,
-        comment=f"pushed_at={_date_only(pushed_at)} ({age}d ago); strict mode does not infer EOL "
+        comment=f"pushed_at={_date_only(pushed_at)}; strict mode does not infer EOL "
                 "from age alone. Pass --lifecycle-staleness-days to enable a heuristic.",
         source="strict_no_inference",
     )
