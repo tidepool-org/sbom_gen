@@ -3,13 +3,13 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "tidepool-loop-2.0-build-8811-manifest-sbom",
-  "documentNamespace": "https://sbom.tidepool.org/spdxdocs/tidepool-loop-2.0-build-8811-manifest-sbom-dc490f4fabfe-a383391f",
+  "documentNamespace": "https://sbom.tidepool.org/spdxdocs/tidepool-loop-2.0-build-8811-manifest-sbom-dc490f4fabfe-4b58a87f",
   "creationInfo": {
     "creators": [
       "Tool: unified_sbom.py-v1.0",
       "Organization: Tidepool"
     ],
-    "created": "2026-08-26T15:55:35Z"
+    "created": "2026-08-26T20:33:04Z"
   },
   "documentComment": "Unified manifest SBOM with evidence bundle for Loop-adjacent projects.",
   "packages": [
@@ -52,7 +52,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopKit@0fcfc6f2d2f2fc4182779831089335a6917bb2cc"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16, within 365d activity threshold."
     },
     {
       "name": "LoopKit",
@@ -71,7 +71,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopKit@29550a9cb20ec5e726c386ad1c9fddaa9e8a1a16"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16, within 365d activity threshold."
     },
     {
       "name": "LoopKit",
@@ -90,7 +90,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopKit@899f958b50dd22014d97c4730e44266ad8135805"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16, within 365d activity threshold."
     },
     {
       "name": "Nimble",
@@ -109,7 +109,7 @@
           "referenceLocator": "pkg:github/Quick/Nimble@v8.0.1"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-04 (113d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-04, within 365d activity threshold."
     },
     {
       "name": "Quick",
@@ -128,7 +128,7 @@
           "referenceLocator": "pkg:github/Quick/Quick@v2.1.0"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-18 (100d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-05-18, within 365d activity threshold."
     },
     {
       "name": "SwiftCheck",
@@ -147,7 +147,7 @@
           "referenceLocator": "pkg:github/typelift/SwiftCheck@0.12.0"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2022-04-03 (1606d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2022-04-03; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "TidepoolKit",
@@ -166,7 +166,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolKit@2a1858cf1040d8b01b6f7357551536417ad55b04"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (78d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09, within 365d activity threshold."
     },
     {
       "name": "TidepoolKit",
@@ -185,7 +185,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolKit@2a1858cf1040d8b01b6f7357551536417ad55b04"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (78d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09, within 365d activity threshold."
     },
     {
       "name": "TidepoolService",
@@ -204,7 +204,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolService@b7f1db423fef63cdade7902b261e63f177c9e86a"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-09-24 (336d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-09-24, within 365d activity threshold."
     },
     {
       "name": "FirebaseAnalytics",
@@ -394,7 +394,7 @@
           "referenceLocator": "pkg:cocoapods/PromisesObjC"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-26 (0d ago, within 365d threshold).\nMapped from Firebase umbrella 8.9.1."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-26, within 365d activity threshold.\nMapped from Firebase umbrella 8.9.1."
     },
     {
       "name": "LoopKit",
@@ -593,7 +593,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopKit@023736e2cdefdb0c5258795d573156968467a541"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Common/TidepoolService",
@@ -612,7 +612,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolService@c82dffbd769cac80a4d00c7c428bf15bdb70d28c"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-09-24 (336d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-09-24, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Common/TrueTime",
@@ -631,7 +631,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TrueTime.swift@ccb177303ce91c080ab3ccef1ce818b66da6e411"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-16 (41d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-16, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Common/TrueTime/External/xcconfigs",
@@ -650,7 +650,7 @@
           "referenceLocator": "pkg:github/jspahrsummers/xcconfigs@d78854b22b9567e7f30d748bdd4966c86bcc93a5"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2020-12-02 (2092d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2020-12-02; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/Amplitude-iOS",
@@ -669,7 +669,7 @@
           "referenceLocator": "pkg:github/LoopKit/Amplitude-iOS@9165657cde63747e918d00556dc86e2d5be3c0bf"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-23 (64d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-23, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/AmplitudeService",
@@ -688,7 +688,7 @@
           "referenceLocator": "pkg:github/tidepool-org/AmplitudeService@d5bbcccfd752553e68dc8d0e95f328c31fac19d5"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09 (624d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/CGMBLEKit",
@@ -707,7 +707,7 @@
           "referenceLocator": "pkg:github/tidepool-org/CGMBLEKit@70d42f855304f7685a940d38d18e3ba571b73f40"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (305d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/dexcom-share-client-swift",
@@ -726,7 +726,7 @@
           "referenceLocator": "pkg:github/tidepool-org/dexcom-share-client-swift@b27510d5e3b507ff4dcc630dd3d49f3d0b64bb06"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (305d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/G7SensorKit",
@@ -745,7 +745,7 @@
           "referenceLocator": "pkg:github/tidepool-org/G7SensorKit@181c684a96567fa7ccba4b4df57a8c63aae3ca15"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (305d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/LibreTransmitter",
@@ -764,7 +764,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LibreTransmitter@1c69e22fd38774fab8ddbfb780145238937cb996"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (305d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/LogglyService",
@@ -783,7 +783,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LogglyService@989762ceccee0faddfc4438beae566db6ae04ad8"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09 (624d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/LoopOnboarding",
@@ -802,7 +802,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopOnboarding@917833094a4a1956e41ab149e38d86e624b306aa"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-05 (173d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-05, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/LoopSupport",
@@ -821,7 +821,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopSupport@a5fb97735b96600f6a380d73026308776d116693"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-20 (158d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-03-20, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/MinimedKit",
@@ -840,7 +840,7 @@
           "referenceLocator": "pkg:github/tidepool-org/MinimedKit@1642f4402ca2f0460eeb216722f69558bc47777f"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-02-06 (200d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-02-06, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/NightscoutRemoteCGM",
@@ -859,7 +859,7 @@
           "referenceLocator": "pkg:github/tidepool-org/NightscoutRemoteCGM@fabb24a321bcb1472633273e6cc1a075508d7388"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24 (305d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2025-10-24, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/NightscoutService",
@@ -878,7 +878,7 @@
           "referenceLocator": "pkg:github/tidepool-org/NightscoutService@2ad3eb85143819eef1aed0a3ff3f195f6a292902"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2025-08-21 (369d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2025-08-21; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/OmniBLE",
@@ -897,7 +897,7 @@
           "referenceLocator": "pkg:github/tidepool-org/OmniBLE@2c2d503010be131fa132604cc288b3e7a2a54311"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-02-06 (200d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-02-06, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/OmniKit",
@@ -916,7 +916,7 @@
           "referenceLocator": "pkg:github/tidepool-org/OmniKit@89922285537631bc8162d643f6b76fe124ea9fc7"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-02-06 (200d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-02-06, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/rileylink_ios",
@@ -935,7 +935,7 @@
           "referenceLocator": "pkg:github/tidepool-org/rileylink_ios@9491bc08233f158e1a18ebe9a861c69956d4805a"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09 (624d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "DIY/RileyLinkKit",
@@ -954,7 +954,7 @@
           "referenceLocator": "pkg:github/tidepool-org/RileyLinkKit@9491bc08233f158e1a18ebe9a861c69956d4805a"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09 (624d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-09; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Loop",
@@ -973,7 +973,7 @@
           "referenceLocator": "pkg:github/tidepool-org/Loop@3dc800c8e85a3c544c1ffe791dca426aa651da9b"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-17 (8d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-17, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Tidepool/CrashlyticsPlugin",
@@ -992,7 +992,7 @@
           "referenceLocator": "pkg:github/tidepool-org/CrashlyticsPlugin@d11461daa7bcb2923812dbf620427034aff8f1f1"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2025-05-16 (466d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2025-05-16; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Tidepool/CryptoSwift",
@@ -1011,7 +1011,7 @@
           "referenceLocator": "pkg:github/tidepool-org/CryptoSwift@f74352ab2c5a619fde52f3372274cba76aedb6ea"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-10-11 (1050d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-10-11; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Tidepool/insulin-delivery-loop-plugin",
@@ -1030,7 +1030,7 @@
           "referenceLocator": "pkg:github/tidepool-org/insulin-delivery-loop-plugin@a2d124fd60b4cd336357f7ad09fe68f564c01a91"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Tidepool/TidepoolOnboarding",
@@ -1049,7 +1049,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolOnboarding@53af3865f1f2f6756c855df4ff14a63c7e32715c"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Tidepool/TidepoolSecurity",
@@ -1068,7 +1068,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolSecurity@bb8b35203ca447f866a2be123ae95cc870ef069a"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-06 (627d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-12-06; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "Tidepool/TidepoolSupport",
@@ -1087,7 +1087,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolSupport@6743c893f2557e7452daea5534658fd1abdbe86a"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16 (10d ago, within 365d threshold).\nPinned recursive submodule discovered from checkout."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-16, within 365d activity threshold.\nPinned recursive submodule discovered from checkout."
     },
     {
       "name": "bigint",
@@ -1106,7 +1106,7 @@
           "referenceLocator": "pkg:github/attaswift/BigInt@e07e00fa1fd435143a2dcf8b7eec9a7710b2fdfe"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-19 (6d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-19, within 365d activity threshold."
     },
     {
       "name": "bluetoothcommonkit",
@@ -1125,7 +1125,7 @@
           "referenceLocator": "pkg:github/tidepool-org/BluetoothCommonKit@d76841763ad297f8763e1244831365a97f45ccaf"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-13 (13d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-13, within 365d activity threshold."
     },
     {
       "name": "cryptoswift",
@@ -1144,7 +1144,7 @@
           "referenceLocator": "pkg:github/krzyzanowskim/CryptoSwift@e45a26384239e028ec87fbcc788f513b67e10d8f"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-19 (7d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-19, within 365d activity threshold."
     },
     {
       "name": "float16",
@@ -1183,7 +1183,7 @@
           "referenceLocator": "pkg:github/tidepool-org/InsulinDeliveryServiceKit@92b43261d012ff11ef4a49bd5a89ca4991e0e0c5"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-24 (33d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-24, within 365d activity threshold."
     },
     {
       "name": "loopalgorithm",
@@ -1202,7 +1202,7 @@
           "referenceLocator": "pkg:github/tidepool-org/LoopAlgorithm@13cb4b45258cee5be1eb2ad941b374dde53de551"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-27 (29d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-27, within 365d activity threshold."
     },
     {
       "name": "mkringprogressview",
@@ -1221,7 +1221,7 @@
           "referenceLocator": "pkg:github/maxkonovalov/MKRingProgressView@660888aab1d2ab0ed7eb9eb53caec12af4955fa7"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-04 (1209d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-04; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "potentcodables",
@@ -1240,7 +1240,7 @@
           "referenceLocator": "pkg:github/outfoxx/PotentCodables@acfa8ee4108255c3f60ecfe11df75f70784a17da"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2025-08-12 (379d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2025-08-12; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "regex",
@@ -1259,7 +1259,7 @@
           "referenceLocator": "pkg:github/sharplet/Regex@76c2b73d4281d77fc3118391877efd1bf972f515"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2021-04-13 (1961d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2021-04-13; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "shield",
@@ -1278,7 +1278,7 @@
           "referenceLocator": "pkg:github/outfoxx/shield@7d19bf67a55985217a5db9393d99631b5c5ff362"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-01-27 (942d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2024-01-27; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "swift-algorithms",
@@ -1297,7 +1297,7 @@
           "referenceLocator": "pkg:github/apple/swift-algorithms@87e50f483c54e6efd60e885f7f5aa946cee68023"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-22 (34d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-07-22, within 365d activity threshold."
     },
     {
       "name": "swift-collections",
@@ -1316,7 +1316,7 @@
           "referenceLocator": "pkg:github/apple/swift-collections@8c0c0a8b49e080e54e5e328cc552821ff07cd341"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-25 (0d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-08-25, within 365d activity threshold."
     },
     {
       "name": "swift-numerics",
@@ -1335,7 +1335,7 @@
           "referenceLocator": "pkg:github/apple/swift-numerics@e0ec0f5f3af6f3e4d5e7a19d2af26b481acb6ba8"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-01-29 (209d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-01-29, within 365d activity threshold."
     },
     {
       "name": "swiftcharts",
@@ -1354,7 +1354,7 @@
           "referenceLocator": "pkg:github/ivanschuetz/SwiftCharts@c354c1945bb35a1f01b665b22474f6db28cba4a2"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-09 (1205d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-05-09; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     },
     {
       "name": "tidepoolkit",
@@ -1373,7 +1373,7 @@
           "referenceLocator": "pkg:github/tidepool-org/TidepoolKit@4f4747ff647d836c5a27cc1b9c275e5717901e83"
         }
       ],
-      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09 (78d ago, within 365d threshold)."
+      "comment": "support_level: actively maintained\nlifecycle_source: gh_api_recent_push\npushed_at=2026-06-09, within 365d activity threshold."
     },
     {
       "name": "zipfoundation",
@@ -1392,7 +1392,7 @@
           "referenceLocator": "pkg:github/LoopKit/ZIPFoundation@c67b7509ec82ee2b4b0ab3f97742b94ed9692494"
         }
       ],
-      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-09-25 (1066d ago); strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
+      "comment": "support_level: unknown\nlifecycle_source: strict_no_inference\npushed_at=2023-09-25; strict mode does not infer EOL from age alone. Pass --lifecycle-staleness-days to enable a heuristic."
     }
   ],
   "relationships": [

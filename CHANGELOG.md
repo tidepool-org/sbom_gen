@@ -52,6 +52,20 @@ verified content defects. All 21 findings addressed:
   recovered component now fails the suite. The unparsable-status-line unit
   test is hermetic (no `os.walk` of the live CWD through the unmocked
   url-map builder).
+- **Evidence fully regenerated (2026-08-26)** by the remediated pipeline from a
+  fresh `build-2.0.0-8811` checkout: manifest SBOM 78 components (package
+  name/version set identical to the D-1-corrected run; SPDX comments now
+  deterministic — the day-counter churn is gone from the tracked fixture),
+  bundle self-validation PASS with the new submodule witness active,
+  pyspdxtools PASS. **Binary SBOM regenerated from the signed CI `.ipa`**
+  (`Loop.ipa`, build 8811): same 47-package set as the 2026-07-01 filing, now
+  with registered `pkg:generic` purls and a slugged unique namespace
+  (closing the two known stale-binary defects); pyspdxtools PASS. Lifecycle
+  workbook rebuilt from both regenerated inputs by the rewritten exporter:
+  22 proposed / 14 blocked on Dexcom (DexcomCGMKitPlugin and
+  DexcomG6DemoPlugin now correctly attributed to Dexcom despite their
+  org.tidepool bundle ids) / 7 pre-filled / 4 requiring determination;
+  attestation cells left empty pending a named determiner.
 - **`openpyxl` declared and containerized**: new `requirements.txt`;
   Dockerfile installs it and now COPYs `validate_bundle.py` (previously
   missing — an in-container run would have crashed at self-validation since
