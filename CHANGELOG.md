@@ -4,6 +4,60 @@ All notable changes to this repository are documented here. The format is inspir
 
 ## [Unreleased]
 
+### Fixed (2026-08-26 external review round 2 — 21 verified findings)
+
+Remediation of the second external review (`bb615b4..HEAD`): the D-1 parser
+fix was confirmed correct but unguarded, and the new lifecycle workbook had
+verified content defects. All 21 findings addressed:
+
+- **`lifecycle_export.py` rewritten** (13 findings): attribution now comes from
+  the pipeline's authoritative `component-inventory.json` `support_group` via
+  the audited CROSSWALK — never bundle-id prefix guessing (Tidepool-authored
+  resource bundles and crosswalked-but-lifecycle-unknown components no longer
+  disclaimed as "upstream open-source"); **an EOS date is never derived from
+  repository activity** ("actively maintained" pre-fills the level and leaves
+  EOS open, matching the Methodology sheet's promise); CROSSWALK validated in
+  both directions with ambiguous targets aborting; namespaced purls parsed
+  correctly with a mostly-unclassifiable-input guard (wrong document → exit 2,
+  not a plausible-looking workbook); reconciliation sheet is crosswalk-aware,
+  deduplicated, and never absorbs distinct pins many-to-one by leaf name;
+  versions no longer truncated mid-SHA (null-safe); `kind` restricted to the
+  producer vocabulary (no IndexError on blank comments); Methodology banner and
+  Dexcom basis text parameterized from the document (no hardcoded build facts);
+  open-items line counts every open bucket including PRE-FILLED; attestation
+  cells left empty by default (no "[Name, Title]" placeholder) and
+  `--determined-on` must be ISO 8601. Row computation split from rendering
+  (`compute_rows`/`build`) with 22 dedicated tests (`tests/test_lifecycle_export.py`).
+- **Fail-closed parsing extended to every pipeline parser** (`unified_sbom.py`):
+  `parse_carthage` now understands all three Cartfile.resolved directives
+  (`github`/`git`/`binary` — both Firebase umbrella lines validate against
+  `FIREBASE_UMBRELLA_MAPS`, unknown umbrella versions abort, non-Firebase
+  binary specs become components) and raises on any line it cannot account
+  for; `parse_swiftpm` raises on unreadable lockfiles and unrecognized pin
+  schemas instead of `except: continue`; submodule paths may contain spaces;
+  parser aborts surface as the structured `error:` + exit 2 convention instead
+  of a bare traceback colliding with coverage-miss exit 1.
+- **Independent submodule witness in self-validation** (`validate_bundle.py`):
+  `check_submodule_witness` compares the raw `git submodule status` lines
+  stored in generation-metadata (a separate subprocess call that never flows
+  through the parser) against emitted submodule components plus recorded
+  Dexcom exclusions, in both directions — the check that would have caught
+  D-1 (29 raw lines = 27 components + 2 exclusions in Build 8811).
+- **Deterministic lifecycle comments** (`lifecycle.py`): dropped wall-clock-
+  relative "(Nd ago)" text from SPDX-embedded comments so regenerating the
+  fixture on a different day no longer rewrites ~30 package comments with no
+  semantic change (the review-blindness condition that let D-1 hide).
+- **Fixture completeness pinned** (`tests/`): the tracked Build 8811 fixture
+  must contain 79 packages including `Common/LoopKit@023736e` — deleting the
+  recovered component now fails the suite. The unparsable-status-line unit
+  test is hermetic (no `os.walk` of the live CWD through the unmocked
+  url-map builder).
+- **`openpyxl` declared and containerized**: new `requirements.txt`;
+  Dockerfile installs it and now COPYs `validate_bundle.py` (previously
+  missing — an in-container run would have crashed at self-validation since
+  bundle self-validation became part of the lifecycle) and
+  `lifecycle_export.py`; README documents the workbook tool and its rules.
+
 ### Fixed (2026-08-26)
 
 - **Silent first-submodule drop** (`unified_sbom.py`, D-1): `sh()` returned

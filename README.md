@@ -35,7 +35,11 @@ Quick setup:
 ```shell
 cd /path/to/sbom_gen
 chmod +x tidepool_loop_sbom.py unified_sbom.py ipa_sbom.py
+pip3 install -r requirements.txt   # openpyxl, needed only by lifecycle_export.py
 ```
+
+The generation pipeline itself is stdlib-only; `requirements.txt` exists for
+`lifecycle_export.py` (the FDA §V.A.4.b lifecycle mapping workbook).
 
 ## Docker execution (no host Python deps)
 
@@ -213,6 +217,28 @@ Flags:
 - `--lifecycle-staleness-days N`: opt into a heuristic that classifies repos pushed more than N days ago as `no longer maintained`. **Default off** (strict mode reports `unknown` instead of inferring). Strict mode keeps the FDA narrative defensible — observed facts, not inference. Enable the heuristic for internal-analysis runs where directional signal is useful.
 
 Without `gh` auth, lifecycle gracefully degrades to `unknown` per component (visible in the summary, not silently swallowed). Lifecycle does not run its own preflight — when `--coverage-check` is on, the existing GHSA preflight already ensures `gh` is authenticated.
+
+### Lifecycle mapping workbook (`lifecycle_export.py`)
+
+Renders the FDA §V.A.4.b **lifecycle mapping workbook** (.xlsx) for a *submitted* SBOM — one row per submitted package, so the workbook cannot drift from what was filed:
+
+```shell
+python3 lifecycle_export.py \
+  --submitted-sbom path/to/submitted-binary-sbom.spdx.json \
+  --manifest-dir path/to/evidence-bundle \
+  --out lifecycle-mapping.xlsx \
+  --determined-by "Name, Title" --determined-on 2026-08-26
+```
+
+Rules it enforces (fails loudly rather than emitting a wrong workbook):
+
+- Originator/category come from the pipeline's `component-inventory.json` `support_group` via the audited `CROSSWALK` table — never guessed from bundle-id prefixes.
+- Level of Support is pre-filled only from an inventory lifecycle record; **an EOS date is never derived from repository activity** ("actively maintained" pre-fills the level and leaves EOS open).
+- The `CROSSWALK` is validated in both directions (keys against submitted packages, targets against inventory records) and ambiguous targets abort the run.
+- `--determined-on` must be ISO 8601; omitted attestation fields are left empty, never placeholder text.
+- A reconciliation sheet lists every distinct manifest component with no crosswalked or exact-name row in the submitted SBOM (no many-to-one leaf-name absorption).
+
+Requires `openpyxl` (`pip3 install -r requirements.txt`).
 
 ### Coverage flags
 

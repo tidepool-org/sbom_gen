@@ -6,7 +6,10 @@ RUN apt-get update \
 
 WORKDIR /opt/sbom_gen
 
-COPY sbom_common.py unified_sbom.py tidepool_loop_sbom.py ipa_sbom.py vuln_coverage.py lifecycle.py ./
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY sbom_common.py unified_sbom.py tidepool_loop_sbom.py ipa_sbom.py vuln_coverage.py lifecycle.py validate_bundle.py lifecycle_export.py ./
 COPY docker/entrypoint.sh /usr/local/bin/sbom-run
 
 RUN chmod +x /usr/local/bin/sbom-run \
