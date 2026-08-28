@@ -1,13 +1,10 @@
 """Tests for lifecycle_export.py — the FDA §V.A.4.b lifecycle mapping workbook.
 
-These pin the remediation of the 2026-08-26 external-review findings (rounds
-2 and 3): attribution comes from the audited CROSSWALK's explicit origin
-field plus the inventory's support_group (never bundle-id prefix guessing for
-crosswalked rows, and never conflating maintenance responsibility with
-authorship); an EOS date is never taken from a gh_api_* lifecycle source;
-the crosswalk is validated in both directions and must resolve to exactly
-one inventory record; the gap sheet never emits a false "NO" for a component
-the submitted document contains, and never absorbs distinct pins many-to-one.
+These pin attribution, three-field Category ID reconciliation, approved
+LOS/EOS associations, and crosswalk integrity. Repository activity never
+becomes an EOS declaration; the gap sheet never emits a false "NO" for a
+component the submitted document contains, and never absorbs distinct pins
+many-to-one.
 """
 import datetime as dt
 import json
@@ -124,9 +121,10 @@ class TestClassification(unittest.TestCase):
         [r] = [r for r in rows if r["name"] == "TidepoolSecurity"]
         self.assertIn("Tidepool", r["originator"])
         self.assertNotIn("Upstream", r["originator"])
-        self.assertEqual(r["status"], "DETERMINATION REQUIRED")
+        self.assertEqual(r["status"], "ASSESSED - approved association")
+        self.assertEqual(r["prior_status"], "DETERMINATION REQUIRED")
 
-    def test_prefilled_level_never_prefills_eos(self):
+    def test_approved_support_policy_sets_eos_without_using_repo_activity(self):
         d = doc([pkg("CryptoSwift_CryptoSwift",
                      purl="pkg:generic/cryptoswift.CryptoSwift.resources@1.9")])
         inv = [inv_rec("cryptoswift", support_level="actively maintained",
@@ -136,13 +134,15 @@ class TestClassification(unittest.TestCase):
                                ("cryptoswift", "upstream-oss", "resource bundle id")})
         [r] = [r for r in rows if r["name"] == "CryptoSwift_CryptoSwift"]
         self.assertIn("Actively Maintained", r["level"])
-        self.assertEqual(r["eos"], TODO)
-        self.assertIn("component-inventory.json", r["evidence"])
+        self.assertEqual(r["eos"], "Supported through device end-of-support")
+        self.assertEqual(r["status"], "ASSESSED - approved association")
+        self.assertEqual(r["prior_status"], "PRE-FILLED - verify")
+        self.assertEqual(r["evidence"], "Audited manifest-to-binary CROSSWALK entries.")
 
     def test_archived_repo_push_date_never_becomes_eos(self):
-        # lifecycle.py stores the last-push date as end_of_support_date for
-        # archived repos (source gh_api_archived) — that is repository
-        # activity, and the workbook promises never to use it as an EOS.
+        # Keep this guard for historical or externally produced inventories:
+        # repository activity is not an EOS date even when a gh_api source
+        # places it in end_of_support_date.
         d = doc([pkg("Shield_Shield", purl="pkg:generic/shield.Shield.resources@1.0")])
         inv = [inv_rec("shield", support_level="abandoned", eos="2025-01-02",
                        lifecycle_source="gh_api_archived",
@@ -151,28 +151,36 @@ class TestClassification(unittest.TestCase):
             d, inv, crosswalk={"Shield_Shield":
                                ("shield", "upstream-oss", "resource bundle id")})
         [r] = [r for r in rows if r["name"] == "Shield_Shield"]
-        self.assertIn("Abandoned", r["level"])
-        self.assertEqual(r["eos"], TODO)
+        self.assertEqual(r["level"], "Actively Maintained")
+        self.assertEqual(r["eos"], "Supported through device end-of-support")
+        self.assertNotEqual(r["eos"], "2025-01-02")
 
-    def test_unknown_lifecycle_does_not_cite_evidence(self):
+    def test_approved_association_does_not_fabricate_inventory_evidence(self):
         d = doc([pkg("Shield_Shield", purl="pkg:generic/shield.Shield.resources@1.0")])
         inv = [inv_rec("shield")]
         rows, _, _, _ = le.compute_rows(
             d, inv, crosswalk={"Shield_Shield":
                                ("shield", "upstream-oss", "resource bundle id")})
         [r] = [r for r in rows if r["name"] == "Shield_Shield"]
-        self.assertEqual(r["status"], "DETERMINATION REQUIRED")
+        self.assertEqual(r["status"], "ASSESSED - approved association")
+        self.assertEqual(r["prior_status"], "DETERMINATION REQUIRED")
+        self.assertEqual(r["level"], "Actively Maintained")
+        self.assertEqual(r["eos"], "Supported through device end-of-support")
         self.assertNotIn("component-inventory.json", r["evidence"])
 
-    def test_dexcom_target_name_is_blocked_despite_tidepool_bundle_id(self):
+    def test_tidepool_dexcom_wrapper_is_assessed_as_c1_not_vendor_blocked(self):
         d = doc([pkg("DexcomCGMKitPlugin",
                      purl="pkg:generic/org.tidepool.DexcomCGMKitPlugin@4.1.8")])
         rows, _, _, _ = le.compute_rows(d, [], crosswalk={})
         [r] = [r for r in rows if r["name"] == "DexcomCGMKitPlugin"]
-        self.assertIn("Dexcom", r["originator"])
-        self.assertTrue(r["status"].startswith("BLOCKED"), r["status"])
+        self.assertEqual(r["originator"], "Tidepool Project")
+        self.assertEqual(r["responsibility"], "Tidepool (manufacturer)")
+        self.assertEqual(r["category"], "Commercial / Enterprise")
+        self.assertEqual(r["category_id"], "C1")
+        self.assertEqual(r["status"], "ASSESSED - approved association")
+        self.assertEqual(r["prior_status"], "BLOCKED - vendor input required")
 
-    def test_dexcom_wrapper_frameworks_are_blocked_not_first_party(self):
+    def test_dexcom_wrapper_frameworks_preserve_legacy_block_in_change_history(self):
         # DexcomCGMKit / DexcomCGMKitUI carry org.tidepool bundle ids but are
         # built from the Dexcom-excluded submodule: the prefix branch was
         # stamping them PROPOSED with false evidence/crosswalk cells.
@@ -181,8 +189,21 @@ class TestClassification(unittest.TestCase):
         rows, _, _, _ = le.compute_rows(d, [], crosswalk={})
         for name in ("DexcomCGMKit", "DexcomCGMKitUI"):
             [r] = [r for r in rows if r["name"] == name]
-            self.assertTrue(r["status"].startswith("BLOCKED"), (name, r["status"]))
-            self.assertIn("Dexcom", r["originator"])
+            self.assertEqual(r["status"], "ASSESSED - approved association")
+            self.assertEqual(r["prior_status"], "BLOCKED - vendor input required")
+            self.assertEqual(r["originator"], "Tidepool Project")
+            self.assertEqual(r["responsibility"], "Tidepool (manufacturer)")
+            self.assertEqual(r["category_id"], "C1")
+
+    def test_c4_approved_date_not_declared_outcome_is_assessed(self):
+        d = doc([pkg("DexcomSDK", purl="pkg:generic/com.dexcom.Core@4.1.8")])
+        rows, _, _, _ = le.compute_rows(d, [], crosswalk={})
+        [r] = [r for r in rows if r["name"] == "DexcomSDK"]
+        self.assertEqual(r["category_id"], "C4")
+        self.assertEqual(r["eos"], le.EOS_VENDOR)
+        self.assertEqual(r["status"], "ASSESSED - approved association")
+        self.assertEqual(r["prior_status"], "BLOCKED - vendor input required")
+        self.assertEqual(r["evidence"], "Signed binary bundle identifiers; Dexcom partner channel.")
 
     def test_prefix_branch_states_its_basis_honestly(self):
         d = doc([pkg("SomeKit", purl="pkg:generic/org.tidepool.SomeKit@1.0")])
@@ -211,6 +232,97 @@ class TestClassification(unittest.TestCase):
             le.compute_rows(doc(packages), [], crosswalk={})
 
 
+class TestCategoryId(unittest.TestCase):
+    def test_bundle_originator_and_responsibility_reconcile_to_c1_c2_c3_c4(self):
+        d = doc([
+            pkg("FirstParty", purl="pkg:generic/org.tidepool.FirstParty@1.0"),
+            pkg("LoopKit", purl="pkg:generic/com.loopkit.LoopKit@3.0"),
+            pkg("TrueTime", purl="pkg:generic/com.instacart.TrueTime@5.0"),
+            pkg("DexcomSDK", purl="pkg:generic/com.dexcom.Core@4.1.8"),
+        ])
+        inv = [inv_rec(
+            "Common/TrueTime", ctype="submodule", support_group="tidepool",
+            classification="first-party-source", support_level="actively maintained",
+            lifecycle_source="gh_api_recent_push",
+            download="https://github.com/tidepool-org/TrueTime.swift.git",
+        )]
+        rows, _, _, _ = le.compute_rows(
+            d, inv, crosswalk={
+                "TrueTime": (
+                    "Common/TrueTime", "upstream-oss",
+                    "bundle id com.instacart.TrueTime; tidepool-org fork",
+                ),
+            },
+        )
+        by_name = {row["name"]: row for row in rows}
+        self.assertEqual(by_name["FirstParty"]["category_id"], "C1")
+        self.assertEqual(by_name["LoopKit"]["category_id"], "C2")
+        self.assertEqual(by_name["TrueTime"]["category_id"], "C3")
+        self.assertEqual(by_name["DexcomSDK"]["category_id"], "C4")
+
+    def test_c3_requires_upstream_originator_and_tidepool_fork_responsibility(self):
+        with self.assertRaisesRegex(RuntimeError, "Category ID C3"):
+            le._category_id(
+                "TrueTime", "com.instacart.TrueTime",
+                "Upstream open-source project",
+                "Vendor issues fixes; Tidepool integrates and revalidates.",
+                crosswalked=True,
+            )
+
+    def test_category_associations_reproduce_approved_los_and_eos(self):
+        d = doc([
+            pkg("FirstParty", purl="pkg:generic/org.tidepool.FirstParty@1.0"),
+            pkg("SwiftCharts", purl="pkg:generic/swiftcharts.SwiftCharts@0.6"),
+            pkg("DexcomSDK", purl="pkg:generic/com.dexcom.Core@4.1.8"),
+        ])
+        inv = [inv_rec(
+            "swiftcharts", support_group="tidepool", support_level="unknown",
+            download="https://github.com/tidepool-org/SwiftCharts.git",
+        )]
+        rows, _, _, _ = le.compute_rows(
+            d, inv, crosswalk={
+                "SwiftCharts": ("swiftcharts", "upstream-oss", "audited fork"),
+            },
+        )
+        by_name = {row["name"]: row for row in rows}
+        self.assertEqual(
+            (by_name["FirstParty"]["level"], by_name["FirstParty"]["eos"]),
+            ("Actively maintained", "Supported through device end-of-support"),
+        )
+        self.assertEqual(
+            (by_name["SwiftCharts"]["level"], by_name["SwiftCharts"]["eos"]),
+            ("No longer maintained", "Supported through device end-of-support"),
+        )
+        self.assertEqual(
+            (by_name["DexcomSDK"]["level"], by_name["DexcomSDK"]["eos"]),
+            (
+                "Actively maintained",
+                "Passed (Vendor) / Maintained internally by vendor through device EOS / Date not declared",
+            ),
+        )
+
+    def test_firebase_crashlytics_gap_is_c5_without_reclassifying_wrapper(self):
+        d = doc([
+            pkg(
+                "CrashlyticsPluginTidepool",
+                purl="pkg:generic/org.tidepool.loop.CrashlyticsPlugin@1.0",
+            ),
+        ])
+        inv = [inv_rec(
+            "FirebaseCrashlytics", ctype="carthage-firebase-component",
+            version="8.9.0", support_group="partner",
+            support_level="no longer maintained",
+            lifecycle_source="exception:firebase-carthage-8.9.x",
+            download="https://github.com/firebase/firebase-ios-sdk",
+        )]
+        rows, gaps, _, _ = le.compute_rows(d, inv, crosswalk={})
+        wrapper = next(row for row in rows if row["name"] == "CrashlyticsPluginTidepool")
+        crashlytics = next(gap for gap in gaps if gap["name"] == "FirebaseCrashlytics")
+        self.assertEqual(wrapper["category_id"], "C1")
+        self.assertEqual(crashlytics["category_id"], "C5")
+        self.assertEqual(crashlytics["support_level"], "no longer maintained")
+
+
 class TestInputValidation(unittest.TestCase):
     def test_non_dict_document_raises_runtime_error(self):
         with self.assertRaises(RuntimeError):
@@ -236,6 +348,12 @@ class TestInputValidation(unittest.TestCase):
         d["relationships"] = [{"spdxElementId": "SPDXRef-DOCUMENT",
                                "relationshipType": "DESCRIBES"}]
         with self.assertRaises(RuntimeError):
+            le.compute_rows(d, [], crosswalk={})
+
+    def test_describes_target_must_name_a_submitted_package(self):
+        d = doc([pkg("A", purl="pkg:generic/org.tidepool.A@1.0")])
+        d["relationships"][0]["relatedSpdxElement"] = "SPDXRef-Missing"
+        with self.assertRaisesRegex(RuntimeError, "not a package"):
             le.compute_rows(d, [], crosswalk={})
 
 
@@ -383,12 +501,30 @@ class TestAttestationAndCounts(unittest.TestCase):
         [r] = [r for r in rows if r["name"] == "CryptoSwift_CryptoSwift"]
         self.assertEqual(r["determined_on"], "2026-08-26")
 
-    def test_open_items_count_includes_prefilled_rows(self):
+    def test_assessor_identity_and_date_must_be_supplied_as_a_pair(self):
+        d, inv, xw = self._one_prefilled()
+        with self.assertRaisesRegex(RuntimeError, "supplied together"):
+            le.compute_rows(
+                d, inv, crosswalk=xw,
+                determined_by="A Person, QA", determined_on="",
+            )
+        with self.assertRaisesRegex(RuntimeError, "supplied together"):
+            le.compute_rows(
+                d, inv, crosswalk=xw,
+                determined_by="", determined_on="2026-08-26",
+            )
+        with self.assertRaisesRegex(RuntimeError, "supplied together"):
+            le.compute_rows(
+                d, inv, crosswalk=xw,
+                c5_determined_by="A Person, QA", c5_determined_on="",
+            )
+
+    def test_resolved_category_is_not_counted_open_but_unclassified_root_remains_open(self):
         d, inv, xw = self._one_prefilled()
         _, _, counts, meta = le.compute_rows(d, inv, crosswalk=xw)
-        self.assertEqual(meta["open_rows"],
-                         sum(v for k, v in counts.items() if k != "CONFIRMED"))
-        self.assertGreaterEqual(meta["open_rows"], 1)
+        self.assertEqual(counts["ASSESSED - approved association"], 1)
+        self.assertEqual(counts["PROPOSED - requires sign-off"], 1)
+        self.assertEqual(meta["open_rows"], 1)
 
 
 class TestKindColumn(unittest.TestCase):
@@ -432,6 +568,134 @@ class TestWorkbookRender(unittest.TestCase):
             self.assertIn("OtherApp", banner)
             self.assertNotIn("8811", banner)
 
+    def test_workbook_adds_category_id_without_replacing_category(self):
+        from openpyxl import load_workbook
+        d = doc([pkg("SomeKit", purl="pkg:generic/org.tidepool.SomeKit@1.0")])
+        with tempfile.TemporaryDirectory() as td:
+            out = os.path.join(td, "wb.xlsx")
+            le.build(d, [], out, crosswalk={})
+            wb = load_workbook(out)
+            ws = wb["Lifecycle Mapping"]
+            headers = [cell.value for cell in ws[1]]
+            self.assertEqual(headers[6:9], ["Category", "Category ID", "Level of Support"])
+            by_header = {header: index + 1 for index, header in enumerate(headers)}
+            self.assertEqual(ws.cell(2, by_header["Category"]).value,
+                             "First-party (Tidepool)")
+            self.assertIsNone(ws.cell(2, by_header["Category ID"]).value)
+            self.assertEqual(ws.cell(3, by_header["Category"]).value,
+                             "First-party (Tidepool)")
+            self.assertEqual(ws.cell(3, by_header["Category ID"]).value, "C1")
+
+    def test_workbook_writes_c5_gap_and_category_reference(self):
+        from openpyxl import load_workbook
+        d = doc([pkg(
+            "CrashlyticsPluginTidepool",
+            purl="pkg:generic/org.tidepool.loop.CrashlyticsPlugin@1.0",
+        )])
+        inv = [inv_rec(
+            "FirebaseCrashlytics", ctype="carthage-firebase-component",
+            version="8.9.0", support_group="partner",
+            support_level="no longer maintained",
+            lifecycle_source="exception:firebase-carthage-8.9.x",
+            download="https://github.com/firebase/firebase-ios-sdk",
+        )]
+        with tempfile.TemporaryDirectory() as td:
+            out = os.path.join(td, "wb.xlsx")
+            le.build(
+                d, inv, out, crosswalk={},
+                determined_by="Prior Assessor, QA", determined_on="2026-08-26",
+                c5_determined_by="A Person, QA", c5_determined_on="2026-08-27",
+            )
+            wb = load_workbook(out)
+            gap = wb["Reconciliation Gap"]
+            gap_headers = [cell.value for cell in gap[1]]
+            self.assertIn("Category ID", gap_headers)
+            gap_by_header = {header: index + 1 for index, header in enumerate(gap_headers)}
+            category_col = gap_by_header["Category ID"]
+            c5_rows = [row for row in range(2, gap.max_row + 1)
+                       if gap.cell(row, category_col).value == "C5"]
+            self.assertEqual(len(c5_rows), 1)
+            self.assertEqual(gap.cell(c5_rows[0], 1).value, "FirebaseCrashlytics")
+            self.assertEqual(
+                gap.cell(c5_rows[0], gap_by_header["Status"]).value,
+                "ASSESSED - approved association",
+            )
+            self.assertEqual(
+                gap.cell(c5_rows[0], gap_by_header["Determined By"]).value,
+                "A Person, QA",
+            )
+            self.assertEqual(
+                gap.cell(c5_rows[0], gap_by_header["Determined On"]).value,
+                "2026-08-27",
+            )
+
+            reference = wb["Category Reference"]
+            ref_headers = [cell.value for cell in reference[1]]
+            ref_by_header = {header: index + 1 for index, header in enumerate(ref_headers)}
+            c4_row = next(
+                row for row in range(2, reference.max_row + 1)
+                if reference.cell(row, ref_by_header["Category ID"]).value == "C4"
+            )
+            self.assertEqual(
+                reference.cell(c4_row, ref_by_header["Definition"]).value,
+                "Supplied by Dexcom as a commercial partner component.",
+            )
+            c5_row = next(
+                row for row in range(2, reference.max_row + 1)
+                if reference.cell(row, ref_by_header["Category ID"]).value == "C5"
+            )
+            self.assertEqual(
+                reference.cell(c5_row, ref_by_header["Definition"]).value,
+                "Supplied by Upstream Vendor under Open Source (Apache 2 license)",
+            )
+            self.assertEqual(
+                reference.cell(c5_row, ref_by_header["Maintenance & Patch Responsibility"]).value,
+                "Tidepool operates and assesses the pinned component; no upstream maintenance is claimed for version 8.9.0.",
+            )
+            self.assertEqual(
+                reference.cell(c5_row, ref_by_header["LOS Association"]).value,
+                "No longer maintained; pinned version remains operational in the assessed build",
+            )
+            self.assertEqual(
+                reference.cell(c5_row, ref_by_header["EOS Association"]).value,
+                "Date not declared",
+            )
+
+    def test_workbook_preserves_replaced_workflow_statuses_in_change_log(self):
+        from openpyxl import load_workbook
+        d = doc([pkg("SomeKit", purl="pkg:generic/org.tidepool.SomeKit@1.0")])
+        with tempfile.TemporaryDirectory() as td:
+            out = os.path.join(td, "wb.xlsx")
+            le.build(
+                d, [], out, crosswalk={},
+                determined_by="A Person, QA", determined_on="2026-08-27",
+            )
+            wb = load_workbook(out)
+            mapping = wb["Lifecycle Mapping"]
+            headers = [cell.value for cell in mapping[1]]
+            by_header = {header: index + 1 for index, header in enumerate(headers)}
+            somekit_row = next(
+                row for row in range(2, mapping.max_row + 1)
+                if mapping.cell(row, by_header["Component Name"]).value == "SomeKit"
+            )
+            self.assertEqual(
+                mapping.cell(somekit_row, by_header["Status"]).value,
+                "ASSESSED - approved association",
+            )
+            self.assertEqual(
+                mapping.cell(somekit_row, by_header["Determined By"]).value,
+                "A Person, QA",
+            )
+
+            changes = wb["Assessment Change Log"]
+            values = list(changes.values)
+            self.assertIn(
+                ("SomeKit", "C1", "PROPOSED - requires sign-off",
+                 "ASSESSED - approved association",
+                 "Approved C1 association reconciled bundle identifier, originator/vendor, and maintenance responsibility."),
+                values,
+            )
+
     def test_workbook_sheets_are_print_ready(self):
         # The workbook is the filed FDA deliverable: every sheet must print
         # with its header row repeating on each page, landscape, fit-to-width.
@@ -441,7 +705,8 @@ class TestWorkbookRender(unittest.TestCase):
             out = os.path.join(td, "wb.xlsx")
             le.build(d, [], out, crosswalk={})
             wb = load_workbook(out)
-            for name in ("Lifecycle Mapping", "Reconciliation Gap"):
+            for name in ("Lifecycle Mapping", "Reconciliation Gap", "Category Reference",
+                         "Assessment Change Log"):
                 ws = wb[name]
                 # openpyxl normalizes "1:1" to absolute form on round-trip
                 self.assertEqual(ws.print_title_rows, "$1:$1", name)
@@ -449,10 +714,7 @@ class TestWorkbookRender(unittest.TestCase):
                 self.assertEqual(ws.page_setup.fitToWidth, 1, name)
                 self.assertTrue(ws.sheet_properties.pageSetUpPr.fitToPage, name)
 
-    def test_methodology_does_not_deny_the_prefix_branch(self):
-        # The sheet may not claim attribution is "never guessed from
-        # bundle-identifier prefixes" while the release-target branch does
-        # exactly that; it must describe the prefix branch honestly.
+    def test_methodology_documents_three_field_category_reconciliation(self):
         from openpyxl import load_workbook
         d = doc([pkg("SomeKit", purl="pkg:generic/org.tidepool.SomeKit@1.0")])
         with tempfile.TemporaryDirectory() as td:
@@ -461,8 +723,13 @@ class TestWorkbookRender(unittest.TestCase):
             wb = load_workbook(out)
             text = " ".join(str(c.value) for row in wb["Methodology"].iter_rows()
                             for c in row if c.value)
-            self.assertNotIn("never guessed from bundle-identifier prefixes", text)
-            self.assertIn("bundle-id prefix", text)
+            self.assertIn("A bundle identifier supplies a category candidate", text)
+            self.assertIn("Originator / Vendor", text)
+            self.assertIn("Maintenance & Patch Responsibility", text)
+            self.assertIn("Adding Category ID does not create a new assessment", text)
+            self.assertIn("ASSESSED - approved association", text)
+            self.assertIn("Assessment Change Log", text)
+            self.assertNotIn("pre-filled ONLY from an inventory lifecycle record", text)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,57 @@ All notable changes to this repository are documented here. The format is inspir
 
 ## [Unreleased]
 
+### Fixed (2026-08-27 lifecycle association approval)
+
+- **Resolved categories are current assessments** (`lifecycle_export.py`):
+  C1-C4 rows now emit `ASSESSED - approved association`; C4's approved
+  `Date not declared` EOS outcome is no longer shown as vendor-blocked.
+- **Workflow history remains auditable**: superseded PROPOSED, BLOCKED,
+  PRE-FILLED, and DETERMINATION REQUIRED labels move to an `Assessment Change
+  Log` sheet instead of remaining current status.
+- **C5 is a fully attributed reconciliation record**: the exact
+  `FirebaseCrashlytics` 8.9.0 row carries Category ID, status, assessor, and
+  assessment date. Separate C5 assessor/date arguments preserve the date of
+  existing C1-C4 assessments, and partial assessor/date pairs fail closed.
+- **Assessment-neutral policy text**: C5 support language no longer embeds a
+  build number; build identity belongs to the assessment evidence/profile.
+- **No unresolved agreement placeholder**: C4 now uses the bounded definition
+  `Supplied by Dexcom as a commercial partner component` without inventing a
+  contract reference.
+
+### Fixed (2026-08-26 compliance review)
+
+- **Archived GitHub repositories no longer invent EOS dates**
+  (`lifecycle.py`): archived and disabled repositories remain classified
+  `abandoned`, but GitHub `pushed_at` is repository activity and is no longer
+  copied into `end_of_support_date` or downstream SPDX `validUntilDate`.
+  Filed Build 8811 JSON remains unchanged as historical evidence.
+- **Binary evidence now preserves physical instances** (`ipa_sbom.py`): bundle
+  path is part of each package identity, declared executables carry SHA-256
+  checksums, and the app/Watch copies of LoopCore and LoopKit are no longer
+  collapsed. Build 8811 now emits 49 packages instead of 47.
+- **Binary parsing and SPDX IDs fail closed** (`ipa_sbom.py`,
+  `sbom_common.py`): malformed root or subordinate plists abort generation,
+  declared-but-missing executables abort, and duplicate package SPDX IDs are
+  rejected before output is reported successful.
+- **Binary/manifest/CI provenance is bound and validated** (`ipa_sbom.py`,
+  `unified_sbom.py`, `validate_bundle.py`): the IPA digest, `codesign` result,
+  CI run/job identity, expected source/product/build/signer, binary SPDX,
+  binary metadata, manifest SPDX, and component inventory are recorded or
+  SHA-256-bound. Once binary evidence is present, missing or mismatched inputs
+  fail validation instead of being ignored.
+- **Lifecycle root validation fails closed** (`lifecycle_export.py`): the sole
+  `DESCRIBES` target must be an actual package in the submitted document.
+- **Provenance flow documented** (`README.md`): the signed `.ipa` is primary
+  bundle evidence; manifest records support static-dependency reconciliation;
+  the remaining lack of direct Mach-O linkage proof and independently fetched
+  CircleCI attestation is explicit.
+
+Suite: 186 tests, 0 skips. Build 8811 hardened binary: 49 packages,
+pyspdxtools PASS. Final fully bound evidence bundle: PASS with CircleCI pipeline
+8800, workflow `7a7f60d9-8bd4-4525-a6cf-03efe6d4bf25`, archive job 86021, and
+source revision `dc490f4fabfece88cf981f8161f08bc5e314f757`.
+
 ### Fixed (2026-08-26 external review round 3 — 16 verified findings)
 
 The round-2 rewrite itself was re-reviewed; the findings were regressions and

@@ -41,7 +41,20 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     ap.add_argument("--allow-empty", action="store_true", default=False,
                     help="Permit an SBOM with zero discovered components")
     ap.add_argument("--ipa", default="", help="Optional .ipa for binary SBOM")
-    ap.add_argument("--app-path", default="", help="Optional unpacked .app for binary SBOM")
+    ap.add_argument("--app-path", default="",
+                    help="Local diagnostic input is not accepted for a bound audit bundle; use ipa_sbom.py directly")
+    ap.add_argument("--ci-run-identity", default="",
+                    help="CircleCI workflow/pipeline identity for signed IPA provenance")
+    ap.add_argument("--ci-job-identity", default="",
+                    help="CircleCI job URL or identity for signed IPA provenance")
+    ap.add_argument("--expected-source-commit", default="",
+                    help="Full source commit expected to match the analyzed checkout")
+    ap.add_argument("--expected-product", default="",
+                    help="Expected CFBundleName in the signed IPA")
+    ap.add_argument("--expected-build", default="",
+                    help="Expected CFBundleVersion in the signed IPA")
+    ap.add_argument("--expected-signing-identity", default="",
+                    help="Exact first Authority value expected from codesign")
     ap.add_argument("--coverage-check", dest="coverage_check", action="store_true", help="Enable GHSA + OSV coverage analysis")
     ap.add_argument("--no-coverage-check", dest="coverage_check", action="store_false", help="Disable GHSA + OSV coverage analysis")
     ap.set_defaults(coverage_check=True)
@@ -106,6 +119,16 @@ def build_command(args: argparse.Namespace, unified: pathlib.Path) -> List[str]:
         cmd.extend(["--ipa", args.ipa])
     if args.app_path:
         cmd.extend(["--app-path", args.app_path])
+    for option, value in (
+        ("--ci-run-identity", args.ci_run_identity),
+        ("--ci-job-identity", args.ci_job_identity),
+        ("--expected-source-commit", args.expected_source_commit),
+        ("--expected-product", args.expected_product),
+        ("--expected-build", args.expected_build),
+        ("--expected-signing-identity", args.expected_signing_identity),
+    ):
+        if value:
+            cmd.extend([option, value])
     if args.coverage_check:
         cmd.append("--coverage-check")
     else:

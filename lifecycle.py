@@ -191,14 +191,16 @@ def classify(
     if repo_meta.get("archived"):
         return LifecycleRecord(
             support_level="abandoned",
-            end_of_support_date=_date_only(repo_meta.get("pushed_at")),
+            # GitHub pushed_at is repository activity, not a published EOS date.
+            end_of_support_date=None,
             comment="Repository is archived on GitHub (read-only).",
             source="gh_api_archived",
         )
     if repo_meta.get("disabled"):
         return LifecycleRecord(
             support_level="abandoned",
-            end_of_support_date=_date_only(repo_meta.get("pushed_at")),
+            # GitHub pushed_at is repository activity, not a published EOS date.
+            end_of_support_date=None,
             comment="Repository is disabled on GitHub.",
             source="gh_api_disabled",
         )

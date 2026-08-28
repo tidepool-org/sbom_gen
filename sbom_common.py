@@ -34,11 +34,16 @@ def validate_spdx_23_document(doc: dict, *, min_packages: int = 1) -> None:
     packages = doc["packages"]
     if not isinstance(packages, list) or len(packages) < min_packages:
         raise ValueError(f"packages must be a list with at least {min_packages} item(s)")
+    package_ids = set()
     for i, pkg in enumerate(packages):
         if not isinstance(pkg, dict):
             raise ValueError(f"packages[{i}] must be an object")
         if "SPDXID" not in pkg or "name" not in pkg:
             raise ValueError(f"packages[{i}] must include SPDXID and name")
+        package_id = pkg["SPDXID"]
+        if package_id in package_ids:
+            raise ValueError(f"duplicate package SPDXID: {package_id!r}")
+        package_ids.add(package_id)
 
     rels = doc["relationships"]
     if not isinstance(rels, list) or not rels:

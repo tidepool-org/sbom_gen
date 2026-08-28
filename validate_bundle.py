@@ -15,6 +15,7 @@ syntax. Stdlib only.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pathlib
 import re
@@ -27,6 +28,7 @@ ALLOWED_PURL_TYPES = {"github", "cocoapods", "swift", "generic"}
 ALLOWED_SUPPLIERS = {"Organization: Tidepool", "NOASSERTION"}
 NAMESPACE_RE = re.compile(r"^https://[A-Za-z0-9._~:/\-]+$")
 PURL_TYPE_RE = re.compile(r"^pkg:([a-z0-9.+-]+)/.+")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 def _load_json(path: pathlib.Path) -> Optional[Any]:
@@ -34,6 +36,187 @@ def _load_json(path: pathlib.Path) -> Optional[Any]:
         return json.loads(path.read_text())
     except (OSError, json.JSONDecodeError):
         return None
+
+
+def _sha256_file(path: pathlib.Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _bound_artifact_path(
+    bundle_dir: pathlib.Path,
+    binding: Dict[str, Any],
+    key: str,
+    expected_relative_path: str,
+    errors: List[str],
+) -> Optional[pathlib.Path]:
+    artifacts = binding.get("artifacts") or {}
+    entry = artifacts.get(key)
+    if not isinstance(entry, dict):
+        errors.append(f"provenance-binding.json: artifacts.{key} is missing")
+        return None
+    relative_path = entry.get("path")
+    if relative_path != expected_relative_path:
+        errors.append(
+            f"provenance-binding.json: artifacts.{key}.path is {relative_path!r}, "
+            f"expected {expected_relative_path!r}"
+        )
+        return None
+    expected_hash = str(entry.get("sha256") or "").lower()
+    if not SHA256_RE.fullmatch(expected_hash):
+        errors.append(
+            f"provenance-binding.json: artifacts.{key}.sha256 is not a SHA-256 digest"
+        )
+        return None
+    bundle_root = bundle_dir.resolve()
+    path = (bundle_root / expected_relative_path).resolve()
+    try:
+        path.relative_to(bundle_root)
+    except ValueError:
+        errors.append(
+            f"provenance-binding.json: artifacts.{key}.path escapes the bundle"
+        )
+        return None
+    if not path.is_file():
+        errors.append(
+            f"provenance-binding.json: artifacts.{key} file is missing: "
+            f"{expected_relative_path}"
+        )
+        return None
+    actual_hash = _sha256_file(path)
+    if actual_hash != expected_hash:
+        errors.append(
+            f"provenance-binding.json: artifacts.{key} SHA-256 mismatch "
+            f"(expected {expected_hash}, got {actual_hash})"
+        )
+    return path
+
+
+def _validate_binary_provenance(
+    bundle_dir: pathlib.Path,
+    metadata: Dict[str, Any],
+    binary_doc: Dict[str, Any],
+    errors: List[str],
+) -> None:
+    """Validate the fail-closed binary/manifest/CI provenance binding."""
+    info_path = bundle_dir / "binary" / "BINARY-INFO.json"
+    binding_path = bundle_dir / "provenance-binding.json"
+    binary_info = _load_json(info_path)
+    binding = _load_json(binding_path)
+    if not isinstance(binary_info, dict):
+        errors.append("binary/BINARY-INFO.json: missing or unparseable")
+    if not isinstance(binding, dict):
+        errors.append("provenance-binding.json: missing or unparseable")
+    if not isinstance(binary_info, dict) or not isinstance(binding, dict):
+        return
+    if binary_info.get("schema_version") != 1:
+        errors.append("binary/BINARY-INFO.json: unsupported schema_version")
+    if binding.get("schema_version") != 1:
+        errors.append("provenance-binding.json: unsupported schema_version")
+
+    ci = binding.get("ci") or {}
+    for field in ("run_identity", "job_identity"):
+        if not isinstance(ci.get(field), str) or not ci[field].strip():
+            errors.append(f"provenance-binding.json: ci.{field} is required")
+
+    source_commit = str((binding.get("source") or {}).get("commit") or "").lower()
+    if not re.fullmatch(r"[0-9a-f]{40,64}", source_commit):
+        errors.append("provenance-binding.json: source.commit is not a full git object id")
+    metadata_commit = str(metadata.get("repo_revision") or "").lower()
+    if source_commit and source_commit != metadata_commit:
+        errors.append(
+            f"provenance-binding.json: source.commit {source_commit!r} does not "
+            f"match generation-metadata repo_revision {metadata_commit!r}"
+        )
+
+    expected = binding.get("expected_application") or {}
+    application = binary_info.get("application") or {}
+    expected_name = str(expected.get("name") or "")
+    expected_build = str(expected.get("build") or "")
+    expected_identity = str(expected.get("signing_identity") or "")
+    if not expected_name:
+        errors.append("provenance-binding.json: expected_application.name is required")
+    elif expected_name != str(application.get("name") or ""):
+        errors.append(
+            f"provenance-binding.json: expected product {expected_name!r} does not "
+            f"match binary product {application.get('name')!r}"
+        )
+    if not expected_build:
+        errors.append("provenance-binding.json: expected_application.build is required")
+    elif expected_build != str(application.get("build") or ""):
+        errors.append(
+            f"provenance-binding.json: expected build {expected_build!r} does not "
+            f"match binary build {application.get('build')!r}"
+        )
+
+    signature = binary_info.get("code_signature") or {}
+    if signature.get("verified") is not True:
+        errors.append("binary/BINARY-INFO.json: code signature was not verified")
+    actual_identity = str(signature.get("identity") or "")
+    if not expected_identity:
+        errors.append(
+            "provenance-binding.json: expected_application.signing_identity is required"
+        )
+    elif actual_identity != expected_identity:
+        errors.append(
+            f"provenance-binding.json: signing identity {actual_identity!r} does not "
+            f"match expected identity {expected_identity!r}"
+        )
+
+    ipa_hash = str(binary_info.get("ipa_sha256") or "").lower()
+    bound_ipa_hash = str(
+        (((binding.get("artifacts") or {}).get("ipa") or {}).get("sha256") or "")
+    ).lower()
+    if not SHA256_RE.fullmatch(ipa_hash):
+        errors.append("binary/BINARY-INFO.json: ipa_sha256 is not a SHA-256 digest")
+    if bound_ipa_hash != ipa_hash:
+        errors.append(
+            "provenance-binding.json: artifacts.ipa.sha256 does not match "
+            "binary/BINARY-INFO.json ipa_sha256"
+        )
+
+    expected_paths = {
+        "binary_spdx": "binary/tidepool-loop-binary-sbom.spdx.json",
+        "binary_info": "binary/BINARY-INFO.json",
+        "manifest_spdx": "sbom.spdx.json",
+        "component_inventory": "component-inventory.json",
+    }
+    for key, relative_path in expected_paths.items():
+        _bound_artifact_path(bundle_dir, binding, key, relative_path, errors)
+
+    binary_path = bundle_dir / expected_paths["binary_spdx"]
+    actual_binary_hash = _sha256_file(binary_path)
+    if binary_info.get("binary_sbom_sha256") != actual_binary_hash:
+        errors.append(
+            "binary/BINARY-INFO.json: binary_sbom_sha256 does not match binary SPDX"
+        )
+
+    packages = binary_doc.get("packages") or []
+    if packages:
+        root = packages[0]
+        if root.get("name") != application.get("name"):
+            errors.append(
+                "binary/BINARY-INFO.json: application.name does not match binary SPDX root"
+            )
+        expected_version = f"{application.get('version')} (build {application.get('build')})"
+        if root.get("versionInfo") != expected_version:
+            errors.append(
+                "binary/BINARY-INFO.json: application version/build does not match "
+                "binary SPDX root"
+            )
+    instance_ids = {
+        entry.get("spdx_id") for entry in (binary_info.get("instances") or [])
+        if isinstance(entry, dict)
+    }
+    package_ids = {pkg.get("SPDXID") for pkg in packages}
+    if instance_ids != package_ids:
+        errors.append(
+            "binary/BINARY-INFO.json: physical instance SPDX IDs do not exactly "
+            "match binary SPDX packages"
+        )
 
 
 def _check_spdx_doc(doc: Dict[str, Any], label: str, errors: List[str]) -> None:
@@ -201,6 +384,33 @@ def validate_bundle(bundle_dir: pathlib.Path) -> List[str]:
                 errors.append(
                     f"coverage resolved ({resolved}) + unresolved ({unresolved}) != total_analyzed ({analyzed})"
                 )
+
+    # Binary evidence is optional, but it is never best-effort: once declared
+    # or present, its SPDX and provenance binding must both validate. The
+    # canonical relative path keeps archived bundles portable and prevents an
+    # absolute metadata path from redirecting validation outside the bundle.
+    binary_relative = "binary/tidepool-loop-binary-sbom.spdx.json"
+    binary_path = bundle_dir / binary_relative
+    declared_binary = metadata.get("binary_sbom_path")
+    binary_present = binary_path.is_file()
+    if declared_binary or binary_present:
+        if declared_binary != binary_relative:
+            errors.append(
+                f"generation-metadata.json: binary_sbom_path is {declared_binary!r}, "
+                f"expected portable path {binary_relative!r}"
+            )
+        binary_doc = _load_json(binary_path)
+        if not isinstance(binary_doc, dict):
+            errors.append(f"{binary_relative}: missing or unparseable")
+        else:
+            _check_spdx_doc(binary_doc, binary_relative, errors)
+            _validate_binary_provenance(bundle_dir, metadata, binary_doc, errors)
+    elif (bundle_dir / "provenance-binding.json").exists() or (
+        bundle_dir / "binary" / "BINARY-INFO.json"
+    ).exists():
+        errors.append(
+            "binary provenance metadata exists without a declared binary SPDX"
+        )
 
     return errors
 

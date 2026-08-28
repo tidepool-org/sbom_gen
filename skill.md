@@ -54,16 +54,18 @@ For each CVE returned, classify applicability against the pinned version using a
 Manifest-derived and binary-derived SBOMs are **complementary, not redundant**:
 
 - Manifest SBOM catalogues the OSS supply chain (SwiftPM deps + Firebase mapping + submodules with git pins).
-- Binary SBOM catalogues the framework structure of the signed `.ipa` — every `.framework`, `.appex`, `.bundle` parsed via Info.plist.
+- Binary SBOM catalogues the bundle structure of the signed `.ipa` — every physical `.app`, `.framework`, `.appex`, and `.bundle` instance parsed via Info.plist, with declared executables hashed.
 
-Intersection at audit time: ~7 names. Each catches what the other misses. Together they cover the FDA submission's component-enumeration ask. The diff between them is a supply-chain integrity check.
+Intersection at audit time: ~7 names. Each catches what the other misses. The diff is a reconciliation control, not direct proof that a manifest-only static dependency is linked into the Mach-O binaries.
 
 ### iOS-specific tooling gap
 
 Syft 1.43, cdxgen, and most generic SBOM tools have no iOS cataloger. They see an `.ipa` as an opaque archive (zero packages emitted). `ipa_sbom.py` exists to fill this gap by walking Info.plist files directly. Confirmed at audit time:
 - `syft Loop.ipa` → 0 packages
 - `syft dir:Payload/Loop.app` → 0 packages
-- `ipa_sbom.py --ipa Loop.ipa` → 47 packages
+- hardened `ipa_sbom.py --ipa Loop.ipa` → 49 physical package instances
+  (the former 47-package output collapsed distinct app/Watch copies of
+  LoopCore and LoopKit)
 
 ## Key decisions and reframes
 
@@ -104,10 +106,19 @@ Companion structural items not classified as CVE findings:
 cd ~/src/Tidepool/sbom_gen
 
 # 1. Manifest SBOM
-./tidepool_loop_sbom.py --source ~/src/Tidepool/private/LoopWorkspace --build <build-label>
+./tidepool_loop_sbom.py --source ~/src/Tidepool/private/LoopWorkspace --output-dir ./artifacts/latest
 
-# 2. Binary SBOM (after grabbing Loop.ipa from CircleCI archive job — see below)
-./ipa_sbom.py --ipa ~/path/to/Loop.ipa
+# 2. Signed binary SBOM and fail-closed provenance binding
+./tidepool_loop_sbom.py \
+  --source ~/src/Tidepool/private/LoopWorkspace \
+  --output-dir ./artifacts/latest \
+  --ipa ~/path/to/Loop.ipa \
+  --ci-run-identity "$CIRCLE_WORKFLOW_ID" \
+  --ci-job-identity "$CIRCLE_BUILD_URL" \
+  --expected-source-commit "$CIRCLE_SHA1" \
+  --expected-product Loop \
+  --expected-build <CFBundleVersion> \
+  --expected-signing-identity "<exact first codesign Authority value>"
 
 # 3. Diff
 python3 -c "
@@ -174,6 +185,7 @@ sbom_gen/
 │   └── excluded.txt
 └── loop_output_binary/        # Binary SBOM artifacts
     ├── tidepool-loop-binary-sbom.spdx.json
+    ├── BINARY-INFO.json
     └── BUILD-INFO.txt
 ```
 

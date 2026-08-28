@@ -1,5 +1,6 @@
 """Smoke tests for stdlib SBOM generators (no third-party deps)."""
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -54,6 +55,30 @@ class TestSbomCommon(unittest.TestCase):
     def test_validate_rejects_bad_version(self):
         doc = {"spdxVersion": "SPDX-9.9", "dataLicense": "CC0-1.0", "SPDXID": "SPDXRef-DOCUMENT", "name": "x", "documentNamespace": "n", "creationInfo": {"created": "c", "creators": []}, "packages": [{"SPDXID": "a", "name": "b"}], "relationships": [{"spdxElementId": "a", "relatedSpdxElement": "b", "relationshipType": "DESCRIBES"}]}
         with self.assertRaises(ValueError):
+            sbom_common.validate_spdx_23_document(doc)
+
+    def test_validate_rejects_duplicate_package_spdx_ids(self):
+        doc = {
+            "spdxVersion": "SPDX-2.3",
+            "dataLicense": "CC0-1.0",
+            "SPDXID": "SPDXRef-DOCUMENT",
+            "name": "x",
+            "documentNamespace": "https://example/ns",
+            "creationInfo": {
+                "created": "2020-01-01T00:00:00Z",
+                "creators": ["Tool: test"],
+            },
+            "packages": [
+                {"SPDXID": "SPDXRef-duplicate", "name": "First"},
+                {"SPDXID": "SPDXRef-duplicate", "name": "Second"},
+            ],
+            "relationships": [{
+                "spdxElementId": "SPDXRef-DOCUMENT",
+                "relatedSpdxElement": "SPDXRef-duplicate",
+                "relationshipType": "DESCRIBES",
+            }],
+        }
+        with self.assertRaisesRegex(ValueError, "duplicate package SPDXID"):
             sbom_common.validate_spdx_23_document(doc)
 
 
@@ -1060,21 +1085,22 @@ class TestLifecycle(unittest.TestCase):
         c = self._component(purl=None, download_location="https://gitlab.com/x/y")
         self.assertIsNone(lc._extract_github_owner_repo(c))
 
-    def test_classify_archived_returns_abandoned(self):
+    def test_classify_archived_returns_abandoned_without_inventing_eos(self):
         rec = lc.classify(
             repo_meta={"archived": True, "pushed_at": "2024-01-15T00:00:00Z"},
             staleness_days=None, now=self.NOW,
         )
         self.assertEqual(rec.support_level, "abandoned")
-        self.assertEqual(rec.end_of_support_date, "2024-01-15")
+        self.assertIsNone(rec.end_of_support_date)
         self.assertEqual(rec.source, "gh_api_archived")
 
-    def test_classify_disabled_returns_abandoned(self):
+    def test_classify_disabled_returns_abandoned_without_inventing_eos(self):
         rec = lc.classify(
             repo_meta={"disabled": True, "pushed_at": "2024-01-15T00:00:00Z"},
             staleness_days=None, now=self.NOW,
         )
         self.assertEqual(rec.support_level, "abandoned")
+        self.assertIsNone(rec.end_of_support_date)
         self.assertEqual(rec.source, "gh_api_disabled")
 
     def test_classify_strict_recent_push_is_active(self):
@@ -1254,6 +1280,47 @@ class TestIpaSbom(unittest.TestCase):
             self.assertEqual(doc.get("spdxVersion"), "SPDX-2.3")
             self.assertEqual(len(doc.get("packages", [])), 1)
 
+    def test_malformed_root_plist_aborts_generation(self):
+        with tempfile.TemporaryDirectory() as appd, tempfile.TemporaryDirectory() as outd:
+            app_path = os.path.join(appd, "Broken.app")
+            os.makedirs(app_path)
+            with open(os.path.join(app_path, "Info.plist"), "wb") as f:
+                f.write(b"not a plist")
+            with self.assertRaisesRegex(RuntimeError, "Broken.app"):
+                ipa.write_binary_sbom(app_path, "dir://test", outd)
+
+    def test_declared_missing_executable_aborts_generation(self):
+        plist = _MIN_PLIST.replace(
+            b"<key>CFBundleIdentifier</key>",
+            b"<key>CFBundleExecutable</key><string>Missing</string>"
+            b"<key>CFBundleIdentifier</key>",
+        )
+        with tempfile.TemporaryDirectory() as appd, tempfile.TemporaryDirectory() as outd:
+            app_path = os.path.join(appd, "Broken.app")
+            os.makedirs(app_path)
+            with open(os.path.join(app_path, "Info.plist"), "wb") as f:
+                f.write(plist)
+            with self.assertRaisesRegex(RuntimeError, "Missing"):
+                ipa.write_binary_sbom(app_path, "dir://test", outd)
+
+    def test_cli_reports_malformed_plist_without_traceback(self):
+        with tempfile.TemporaryDirectory() as appd, tempfile.TemporaryDirectory() as outd:
+            app_path = os.path.join(appd, "Broken.app")
+            os.makedirs(app_path)
+            with open(os.path.join(app_path, "Info.plist"), "wb") as f:
+                f.write(b"not a plist")
+            proc = subprocess.run(
+                [sys.executable, os.path.join(ROOT, "ipa_sbom.py"),
+                 "--app-path", app_path, "--output-dir", outd],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("error:", proc.stderr)
+            self.assertIn("Broken.app", proc.stderr)
+            self.assertNotIn("Traceback", proc.stderr)
+
     def test_binary_sbom_namespace_is_unique_valid_uri(self):
         plist = _MIN_PLIST.replace(
             b"<key>CFBundleIdentifier</key>",
@@ -1287,6 +1354,90 @@ class TestIpaSbom(unittest.TestCase):
             locator = doc["packages"][0]["externalRefs"][0]["referenceLocator"]
             self.assertTrue(locator.startswith("pkg:generic/"), locator)
             self.assertNotIn("pkg:apple", json.dumps(doc))
+
+    def test_malformed_subordinate_plist_aborts_generation(self):
+        with tempfile.TemporaryDirectory() as appd, tempfile.TemporaryDirectory() as outd:
+            app_path = os.path.join(appd, "Minimal.app")
+            framework = os.path.join(app_path, "Frameworks", "Broken.framework")
+            os.makedirs(framework)
+            with open(os.path.join(app_path, "Info.plist"), "wb") as f:
+                f.write(_MIN_PLIST)
+            with open(os.path.join(framework, "Info.plist"), "wb") as f:
+                f.write(b"not a plist")
+            with self.assertRaisesRegex(RuntimeError, "Broken.framework"):
+                ipa.write_binary_sbom(app_path, "dir://test", outd)
+
+    def test_binary_sbom_preserves_repeated_physical_bundle_instances(self):
+        framework_plist = (
+            _MIN_PLIST
+            .replace(b"org.example.app", b"org.example.foo")
+            .replace(
+                b"<key>CFBundleIdentifier</key>",
+                b"<key>CFBundleName</key><string>Foo</string>"
+                b"<key>CFBundleExecutable</key><string>Foo</string>"
+                b"<key>CFBundleIdentifier</key>",
+            )
+        )
+        with tempfile.TemporaryDirectory() as appd, tempfile.TemporaryDirectory() as outd:
+            app_path = os.path.join(appd, "Minimal.app")
+            os.makedirs(app_path)
+            with open(os.path.join(app_path, "Info.plist"), "wb") as f:
+                f.write(_MIN_PLIST)
+            paths = (
+                os.path.join(app_path, "Frameworks", "Foo.framework"),
+                os.path.join(app_path, "Watch", "Frameworks", "Foo.framework"),
+            )
+            for index, framework in enumerate(paths):
+                os.makedirs(framework)
+                with open(os.path.join(framework, "Info.plist"), "wb") as f:
+                    f.write(framework_plist)
+                with open(os.path.join(framework, "Foo"), "wb") as f:
+                    f.write(f"binary-{index}".encode())
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                ipa.write_binary_sbom(app_path, "dir://test", outd)
+            with open(os.path.join(outd, "tidepool-loop-binary-sbom.spdx.json")) as f:
+                doc = json.load(f)
+
+            foo = [p for p in doc["packages"] if p["name"] == "Foo"]
+            self.assertEqual(len(foo), 2)
+            self.assertEqual(len({p["SPDXID"] for p in foo}), 2)
+            self.assertEqual(len({p["checksums"][0]["checksumValue"] for p in foo}), 2)
+            self.assertTrue(any("Frameworks/Foo.framework" in p["comment"] for p in foo))
+            self.assertTrue(any("Watch/Frameworks/Foo.framework" in p["comment"] for p in foo))
+            with open(os.path.join(outd, "BINARY-INFO.json")) as f:
+                binary_info = json.load(f)
+            self.assertEqual(binary_info["schema_version"], 1)
+            self.assertEqual(binary_info["binary_sbom_sha256"],
+                             hashlib.sha256(pathlib.Path(
+                                 outd, "tidepool-loop-binary-sbom.spdx.json"
+                             ).read_bytes()).hexdigest())
+            self.assertEqual(len(binary_info["instances"]), 3)
+            self.assertEqual(
+                {entry["spdx_id"] for entry in binary_info["instances"]},
+                {package["SPDXID"] for package in doc["packages"]},
+            )
+
+    @mock.patch("ipa_sbom.shutil.which", return_value="/usr/bin/codesign")
+    @mock.patch("ipa_sbom.subprocess.run")
+    def test_code_signature_inspection_records_identity(self, run, _which):
+        run.side_effect = [
+            subprocess.CompletedProcess(["codesign"], 0, stdout="", stderr=""),
+            subprocess.CompletedProcess(
+                ["codesign"], 0, stdout="",
+                stderr=(
+                    "Authority=Apple Distribution: Tidepool Project\n"
+                    "TeamIdentifier=75U4X84TEG\n"
+                    "CDHash=0123456789abcdef\n"
+                ),
+            ),
+        ]
+        result = ipa.inspect_code_signature("/tmp/Loop.app")
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["identity"],
+                         "Apple Distribution: Tidepool Project")
+        self.assertEqual(result["team_identifier"], "75U4X84TEG")
+        self.assertEqual(result["cdhash"], "0123456789abcdef")
 
 
 class TestEvidenceConsistency(unittest.TestCase):
@@ -1359,11 +1510,130 @@ class TestBundleValidation(unittest.TestCase):
         self.assertEqual(rc, 0)
         return outd
 
+    @staticmethod
+    def _sha256(path):
+        return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+
+    def _attach_binary_provenance(self, outd):
+        import validate_bundle
+
+        bundle = pathlib.Path(outd)
+        binary_dir = bundle / "binary"
+        binary_dir.mkdir()
+        binary_path = binary_dir / "tidepool-loop-binary-sbom.spdx.json"
+        binary_doc = {
+            "spdxVersion": "SPDX-2.3",
+            "dataLicense": "CC0-1.0",
+            "SPDXID": "SPDXRef-DOCUMENT",
+            "name": "App-binary-sbom",
+            "documentNamespace": "https://example.org/binary/app-1",
+            "creationInfo": {
+                "created": "2026-08-26T00:00:00Z",
+                "creators": ["Tool: test"],
+            },
+            "packages": [{
+                "name": "App",
+                "SPDXID": "SPDXRef-root",
+                "versionInfo": "1.0 (build 1)",
+                "filesAnalyzed": False,
+                "downloadLocation": "NOASSERTION",
+                "supplier": "Organization: Tidepool",
+            }],
+            "relationships": [{
+                "spdxElementId": "SPDXRef-DOCUMENT",
+                "relatedSpdxElement": "SPDXRef-root",
+                "relationshipType": "DESCRIBES",
+            }],
+        }
+        binary_path.write_text(json.dumps(binary_doc))
+        binary_info_path = binary_dir / "BINARY-INFO.json"
+        binary_info = {
+            "schema_version": 1,
+            "ipa_sha256": "1" * 64,
+            "application": {
+                "name": "App",
+                "bundle_id": "org.example.app",
+                "version": "1.0",
+                "build": "1",
+            },
+            "code_signature": {
+                "verified": True,
+                "identity": "Apple Distribution: Example",
+                "team_identifier": "TEAM123",
+                "cdhash": "a" * 40,
+            },
+            "binary_sbom_sha256": self._sha256(binary_path),
+            "instances": [{"spdx_id": "SPDXRef-root", "relative_path": "."}],
+        }
+        binary_info_path.write_text(json.dumps(binary_info))
+
+        metadata_path = bundle / "generation-metadata.json"
+        metadata = json.loads(metadata_path.read_text())
+        metadata["repo_revision"] = "a" * 40
+        metadata["binary_sbom_path"] = "binary/tidepool-loop-binary-sbom.spdx.json"
+        metadata_path.write_text(json.dumps(metadata))
+
+        binding = {
+            "schema_version": 1,
+            "ci": {
+                "run_identity": "circleci-workflow-123",
+                "job_identity": "https://app.circleci.com/pipelines/workflows/123/jobs/456",
+            },
+            "source": {"commit": metadata["repo_revision"]},
+            "expected_application": {
+                "name": "App",
+                "build": "1",
+                "signing_identity": "Apple Distribution: Example",
+            },
+            "artifacts": {
+                "ipa": {"sha256": binary_info["ipa_sha256"]},
+                "binary_spdx": {
+                    "path": "binary/tidepool-loop-binary-sbom.spdx.json",
+                    "sha256": self._sha256(binary_path),
+                },
+                "binary_info": {
+                    "path": "binary/BINARY-INFO.json",
+                    "sha256": self._sha256(binary_info_path),
+                },
+                "manifest_spdx": {
+                    "path": "sbom.spdx.json",
+                    "sha256": self._sha256(bundle / "sbom.spdx.json"),
+                },
+                "component_inventory": {
+                    "path": "component-inventory.json",
+                    "sha256": self._sha256(bundle / "component-inventory.json"),
+                },
+            },
+        }
+        (bundle / "provenance-binding.json").write_text(json.dumps(binding))
+        self.assertEqual(validate_bundle.validate_bundle(bundle), [])
+        return binding
+
     def test_valid_bundle_has_no_errors(self):
         import validate_bundle
         with tempfile.TemporaryDirectory() as td:
             outd = self._generate(td)
             self.assertEqual(validate_bundle.validate_bundle(pathlib.Path(outd)), [])
+
+    def test_binary_evidence_requires_complete_provenance_inputs(self):
+        args = mock.Mock(
+            ipa="Loop.ipa",
+            app_path="",
+            ci_run_identity="",
+            ci_job_identity="",
+            expected_source_commit="",
+            expected_product="",
+            expected_build="",
+            expected_signing_identity="",
+        )
+        with mock.patch.dict(os.environ, {}, clear=True), \
+             self.assertRaisesRegex(RuntimeError, "ci_run_identity"):
+            us.binary_provenance_inputs(args)
+
+    def test_binary_evidence_rejects_ambiguous_ipa_and_app_inputs(self):
+        args = mock.Mock(ipa="Loop.ipa", app_path="Loop.app")
+        with self.assertRaisesRegex(RuntimeError, "mutually exclusive"):
+            us.binary_provenance_inputs(args)
 
     def test_count_mismatch_is_reported(self):
         import validate_bundle
@@ -1390,6 +1660,58 @@ class TestBundleValidation(unittest.TestCase):
                 json.dump(doc, f)
             errors = validate_bundle.validate_bundle(pathlib.Path(outd))
             self.assertTrue(any("documentNamespace" in e for e in errors), errors)
+
+    def test_malformed_optional_binary_sbom_is_reported(self):
+        import validate_bundle
+        with tempfile.TemporaryDirectory() as td:
+            outd = self._generate(td)
+            binary_dir = pathlib.Path(outd) / "binary"
+            binary_dir.mkdir()
+            (binary_dir / "tidepool-loop-binary-sbom.spdx.json").write_text("not json")
+            metadata_path = pathlib.Path(outd) / "generation-metadata.json"
+            metadata = json.loads(metadata_path.read_text())
+            metadata["binary_sbom_path"] = "binary/tidepool-loop-binary-sbom.spdx.json"
+            metadata_path.write_text(json.dumps(metadata))
+            errors = validate_bundle.validate_bundle(pathlib.Path(outd))
+            self.assertTrue(any("binary" in e.lower() and "unparseable" in e.lower()
+                                for e in errors), errors)
+
+    def test_provenance_binding_rejects_wrong_expected_build(self):
+        import validate_bundle
+        with tempfile.TemporaryDirectory() as td:
+            outd = self._generate(td)
+            binding = self._attach_binary_provenance(outd)
+            binding["expected_application"]["build"] = "9999"
+            pathlib.Path(outd, "provenance-binding.json").write_text(json.dumps(binding))
+            errors = validate_bundle.validate_bundle(pathlib.Path(outd))
+            self.assertTrue(any("expected build" in e.lower() for e in errors), errors)
+
+    def test_provenance_binding_detects_manifest_tampering(self):
+        import validate_bundle
+        with tempfile.TemporaryDirectory() as td:
+            outd = self._generate(td)
+            self._attach_binary_provenance(outd)
+            manifest_path = pathlib.Path(outd, "sbom.spdx.json")
+            manifest = json.loads(manifest_path.read_text())
+            manifest["creationInfo"]["comment"] = "tampered after binding"
+            manifest_path.write_text(json.dumps(manifest))
+            errors = validate_bundle.validate_bundle(pathlib.Path(outd))
+            self.assertTrue(any("manifest_spdx" in e and "SHA-256" in e for e in errors), errors)
+
+    def test_provenance_binding_requires_ci_identity_and_verified_signature(self):
+        import validate_bundle
+        with tempfile.TemporaryDirectory() as td:
+            outd = self._generate(td)
+            binding = self._attach_binary_provenance(outd)
+            binding["ci"]["job_identity"] = ""
+            pathlib.Path(outd, "provenance-binding.json").write_text(json.dumps(binding))
+            info_path = pathlib.Path(outd, "binary", "BINARY-INFO.json")
+            info = json.loads(info_path.read_text())
+            info["code_signature"]["verified"] = False
+            info_path.write_text(json.dumps(info))
+            errors = validate_bundle.validate_bundle(pathlib.Path(outd))
+            self.assertTrue(any("job_identity" in e for e in errors), errors)
+            self.assertTrue(any("code signature" in e.lower() for e in errors), errors)
 
     def test_out_of_scope_swiftpm_source_is_reported(self):
         import validate_bundle

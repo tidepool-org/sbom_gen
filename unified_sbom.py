@@ -589,6 +589,116 @@ def build_spdx(
     return doc
 
 
+def binary_provenance_inputs(args: argparse.Namespace) -> Optional[Dict[str, str]]:
+    """Resolve required audit provenance for an optional signed IPA."""
+    if not getattr(args, "ipa", "") and not getattr(args, "app_path", ""):
+        return None
+    if getattr(args, "ipa", "") and getattr(args, "app_path", ""):
+        raise RuntimeError("--ipa and --app-path are mutually exclusive")
+    if getattr(args, "app_path", "") and not getattr(args, "ipa", ""):
+        raise RuntimeError(
+            "fail-closed binary evidence requires --ipa so the artifact SHA-256 "
+            "can be bound; use ipa_sbom.py --app-path only for local diagnostics"
+        )
+    values = {
+        "ci_run_identity": (
+            getattr(args, "ci_run_identity", "")
+            or os.environ.get("CIRCLE_WORKFLOW_ID", "")
+            or os.environ.get("CIRCLE_PIPELINE_ID", "")
+        ),
+        "ci_job_identity": (
+            getattr(args, "ci_job_identity", "")
+            or os.environ.get("CIRCLE_BUILD_URL", "")
+            or os.environ.get("CIRCLE_JOB", "")
+        ),
+        "expected_source_commit": (
+            getattr(args, "expected_source_commit", "")
+            or os.environ.get("CIRCLE_SHA1", "")
+        ),
+        "expected_product": getattr(args, "expected_product", ""),
+        "expected_build": getattr(args, "expected_build", ""),
+        "expected_signing_identity": getattr(args, "expected_signing_identity", ""),
+    }
+    missing = [key for key, value in values.items() if not str(value).strip()]
+    if missing:
+        raise RuntimeError(
+            "binary evidence requires complete provenance inputs: "
+            + ", ".join(missing)
+        )
+    values = {key: str(value).strip() for key, value in values.items()}
+    if not re.fullmatch(r"[0-9a-fA-F]{40,64}", values["expected_source_commit"]):
+        raise RuntimeError(
+            "expected_source_commit must be a full 40-64 character git object id"
+        )
+    values["expected_source_commit"] = values["expected_source_commit"].lower()
+    return values
+
+
+def _file_sha256(path: pathlib.Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def write_provenance_binding(
+    output_dir: pathlib.Path,
+    metadata: Dict[str, object],
+    provenance: Dict[str, str],
+) -> pathlib.Path:
+    """Bind CI/source claims and the binary/manifest evidence by SHA-256."""
+    repo_revision = str(metadata.get("repo_revision") or "").lower()
+    if provenance["expected_source_commit"] != repo_revision:
+        raise RuntimeError(
+            f"expected source commit {provenance['expected_source_commit']!r} does not "
+            f"match analyzed checkout {repo_revision!r}"
+        )
+    binary_path = output_dir / "binary" / "tidepool-loop-binary-sbom.spdx.json"
+    binary_info_path = output_dir / "binary" / "BINARY-INFO.json"
+    try:
+        binary_info = json.loads(binary_info_path.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"cannot load binary provenance metadata: {exc}") from exc
+    if not isinstance(binary_info, dict):
+        raise RuntimeError("binary/BINARY-INFO.json must be a JSON object")
+    binding = {
+        "schema_version": 1,
+        "ci": {
+            "run_identity": provenance["ci_run_identity"],
+            "job_identity": provenance["ci_job_identity"],
+        },
+        "source": {"commit": repo_revision},
+        "expected_application": {
+            "name": provenance["expected_product"],
+            "build": provenance["expected_build"],
+            "signing_identity": provenance["expected_signing_identity"],
+        },
+        "artifacts": {
+            "ipa": {"sha256": binary_info.get("ipa_sha256")},
+            "binary_spdx": {
+                "path": "binary/tidepool-loop-binary-sbom.spdx.json",
+                "sha256": _file_sha256(binary_path),
+            },
+            "binary_info": {
+                "path": "binary/BINARY-INFO.json",
+                "sha256": _file_sha256(binary_info_path),
+            },
+            "manifest_spdx": {
+                "path": "sbom.spdx.json",
+                "sha256": _file_sha256(output_dir / "sbom.spdx.json"),
+            },
+            "component_inventory": {
+                "path": "component-inventory.json",
+                "sha256": _file_sha256(output_dir / "component-inventory.json"),
+            },
+        },
+    }
+    binding_path = output_dir / "provenance-binding.json"
+    binding_path.write_text(json.dumps(binding, indent=2) + "\n")
+    return binding_path
+
+
 def run_optional_binary(root: pathlib.Path, output_dir: pathlib.Path, ipa: str, app_path: str) -> Optional[str]:
     if not ipa and not app_path:
         return None
@@ -606,7 +716,7 @@ def run_optional_binary(root: pathlib.Path, output_dir: pathlib.Path, ipa: str, 
             ["python3", str(pathlib.Path(ipa_sbom.__file__).resolve()), "--app-path", app_abs, "--output-dir", str(binary_out)],
             check=True,
         )
-    return str(binary_out / "tidepool-loop-binary-sbom.spdx.json")
+    return "binary/tidepool-loop-binary-sbom.spdx.json"
 
 
 def _print_interactive_miss_preview(misses: Sequence[Dict[str, object]], max_items: int = 10) -> None:
@@ -683,7 +793,20 @@ def main() -> int:
              "result usually means the analyzer does not match the target ecosystem)",
     )
     ap.add_argument("--ipa", default="", help="Optional .ipa path for binary SBOM")
-    ap.add_argument("--app-path", default="", help="Optional unpacked .app path for binary SBOM")
+    ap.add_argument("--app-path", default="",
+                    help="Local diagnostic input is not accepted for a bound audit bundle; use ipa_sbom.py directly")
+    ap.add_argument("--ci-run-identity", default="",
+                    help="CircleCI workflow/pipeline identity for signed IPA provenance")
+    ap.add_argument("--ci-job-identity", default="",
+                    help="CircleCI job URL or identity for signed IPA provenance")
+    ap.add_argument("--expected-source-commit", default="",
+                    help="Full source commit expected to match the analyzed checkout")
+    ap.add_argument("--expected-product", default="",
+                    help="Expected CFBundleName in the signed IPA")
+    ap.add_argument("--expected-build", default="",
+                    help="Expected CFBundleVersion in the signed IPA")
+    ap.add_argument("--expected-signing-identity", default="",
+                    help="Exact first Authority value expected from codesign")
     ap.add_argument("--coverage-check", dest="coverage_check", action="store_true", help="Enable GHSA + OSV coverage analysis")
     ap.add_argument("--no-coverage-check", dest="coverage_check", action="store_false", help="Disable GHSA + OSV coverage analysis")
     ap.set_defaults(coverage_check=True)
@@ -720,6 +843,12 @@ def main() -> int:
              "Default off (strict mode reports 'unknown' instead of inferring).",
     )
     args = ap.parse_args()
+
+    try:
+        provenance_inputs = binary_provenance_inputs(args)
+    except RuntimeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 5
 
     if args.coverage_check:
         preflight_ghsa_auth()
@@ -847,7 +976,11 @@ def main() -> int:
     code_sha, head_sha, _ = sh(["git", "rev-parse", "HEAD"], src)
     code_sm, sm_status, sm_err = sh(["git", "submodule", "status", "--recursive"], src)
     code_xc, xcode_out, xcode_err = sh(["xcodebuild", "-version"], src)
-    binary_path = run_optional_binary(src, out, args.ipa, args.app_path)
+    try:
+        binary_path = run_optional_binary(src, out, args.ipa, args.app_path)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"error: binary SBOM generation failed: {exc}", file=sys.stderr)
+        return 4
 
     metadata = {
         "generated_at_utc": utc_now(),
@@ -895,6 +1028,13 @@ def main() -> int:
         },
     }
     (out / "generation-metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
+
+    if binary_path:
+        try:
+            write_provenance_binding(out, metadata, provenance_inputs or {})
+        except RuntimeError as exc:
+            print(f"error: binary provenance binding: {exc}", file=sys.stderr)
+            return 4
 
     # Lifecycle self-check: a run only succeeds if its own bundle is
     # internally consistent (counts sum, scope holds, SPDX semantics clean).
